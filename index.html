@@ -8,7 +8,42 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = 'https://phatocqwzvaammmrzuvt.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable__7F8lxdpqtL7zgQv0ykdGA_G-y5r8lH';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Call this once the user signs in with email/password
+async function pullFromCloud() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+
+  const { data, error } = await sb
+    .from('journal_sync')
+    .select('data')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!error && data && data.data) {
+    // Save into your existing localStorage key and re-render
+    localStorage.setItem('clinical_learning_journal_v1', JSON.stringify(data.data));
+    location.reload();
+  }
+}
+
+// Call this inside your existing saveState() function
+async function pushToCloud(journalStateObject) {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return;
+
+  await sb.from('journal_sync').upsert({
+    user_id: user.id,
+    data: journalStateObject,
+    updated_at: new Date().toISOString()
+  });
+}
+
     tailwind.config = {
       theme: {
         extend: {
