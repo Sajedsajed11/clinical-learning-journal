@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical Learning Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#14233D',
+              light: '#1E3357',
+              dark: '#0E192C'
+            },
+            clinical: {
+              blue: '#4263EB',
+              blueHover: '#3451C7',
+              bg: '#F5F7FB',
+              green: '#21865B',
+              greenLight: '#E6F4EE'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F5F7FB;
+      color: #14233D;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .nav-active {
+      background-color: rgba(66, 99, 235, 0.16);
+      color: #FFFFFF;
+      border-left: 3px solid #4263EB;
+    }
+    .nav-inactive {
+      color: #CBD5E1;
+      border-left: 3px solid transparent;
+    }
+    .nav-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(20, 35, 61, 0.04), 0 4px 12px rgba(20, 35, 61, 0.03);
+    }
+    .rtl-text {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-base font-semibold text-navy">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden bg-navy text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-clinical-blue flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-semibold leading-tight">Clinical Learning Journal</h1>
+        <p class="text-[11px] text-slate-300">Volunteer Workspace</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2 rounded-lg hover:bg-white/10 transition" aria-label="Toggle Menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="mobile-drawer-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation (Desktop & Mobile Drawer) -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-navy text-white flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- Brand -->
+    <div class="p-5 flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-clinical-blue flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight leading-tight">Clinical Journal</h1>
+          <p class="text-[11px] text-slate-300">Learning Workspace</p>
+        </div>
+      </div>
+      <button id="close-drawer-btn" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-300" aria-label="Close menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Primary Nav -->
+    <nav class="flex-1 py-4 space-y-1 overflow-y-auto scrollbar-thin">
+      <button data-view="dashboard" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-active">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button data-view="log" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+        <span>Daily Learning Log</span>
+      </button>
+      <button data-view="departments" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
+        <span>Department Explorer</span>
+      </button>
+      <button data-view="library" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <span>Knowledge Library</span>
+      </button>
+      <button data-view="dictionary" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        <span>Medical Dictionary</span>
+      </button>
+      <button data-view="review" class="nav-link w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <span>Learning Review</span>
+      </button>
+    </nav>
+
+    <!-- Footer / Settings -->
+    <div class="border-t border-white/10 p-3 space-y-2">
+      <button data-view="settings" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition nav-inactive">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Data &amp; Settings</span>
+      </button>
+      <div class="px-3 py-2 rounded-xl bg-white/5 text-[11px] text-slate-300 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span>Local auto-save active</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+    <!-- Persistent Confidentiality Banner -->
+    <div class="bg-amber-50 border-b border-amber-200 px-4 lg:px-8 py-2.5 flex items-center gap-2.5 text-xs text-amber-900">
+      <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z"/></svg>
+      <span class="font-medium">Personal educational journal — NOT an electronic medical record. Never enter patient-identifiable information, names, MRNs, or contact details.</span>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      <!-- Views are rendered dynamically via JavaScript -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around py-1.5 px-1 shadow-lg">
+    <button data-view="dashboard" class="bottom-nav-link flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-clinical-blue">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
+      <span>Home</span>
+    </button>
+    <button data-view="log" class="bottom-nav-link flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+      <span>Log</span>
+    </button>
+    <button data-view="departments" class="bottom-nav-link flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18"/></svg>
+      <span>Depts</span>
+    </button>
+    <button data-view="library" class="bottom-nav-link flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292"/></svg>
+      <span>Library</span>
+    </button>
+    <button data-view="dictionary" class="bottom-nav-link flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+      <span>Dict</span>
+    </button>
+  </nav>
+
+  <!-- Modal Container for Entry Form / Library Form / Add Department -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-card" class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STORAGE KEYS & INITIAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'clinical_learning_journal_v1';
+
+    const DEFAULT_DEPARTMENTS = [
+      { id: 'dept-ed', name: 'Emergency Department', description: 'Acute care, triage, rapid stabilization, and urgent assessments.', isCustom: false },
+      { id: 'dept-im', name: 'Internal Medicine', description: 'Adult inpatient care, complex chronic disease management, and ward rounds.', isCustom: false },
+      { id: 'dept-gs', name: 'General Surgery', description: 'Pre-operative, intra-operative, and post-operative surgical care pathways.', isCustom: false },
+      { id: 'dept-peds', name: 'Paediatrics', description: 'Healthcare for infants, children, and adolescents including growth & development.', isCustom: false },
+      { id: 'dept-neuro', name: 'Neurology', description: 'Nervous system disorders, stroke pathways, and neurological examinations.', isCustom: false },
+      { id: 'dept-cardio', name: 'Cardiology', description: 'Cardiovascular diagnostics, ECG monitoring, and heart failure care.', isCustom: false },
+      { id: 'dept-radio', name: 'Radiology', description: 'Diagnostic imaging including X-ray, CT, MRI, and ultrasound workflows.', isCustom: false },
+      { id: 'dept-lab', name: 'Laboratory', description: 'Clinical pathology, haematology, biochemistry, and microbiology testing.', isCustom: false },
+      { id: 'dept-pharm', name: 'Pharmacy', description: 'Medication reconciliation, clinical pharmacy review, and safe dispensing.', isCustom: false },
+      { id: 'dept-opd', name: 'Outpatient Department', description: 'Scheduled specialty clinics, follow-up visits, and patient education.', isCustom: false }
+    ];
+
+    // Curated offline-ready verified medical dictionary reference set
+    const OFFLINE_DICTIONARY = [
+      {
+        id: 'dict-tachycardia',
+        term: 'Tachycardia',
+        abbrev: 'HR > 100',
+        specialty: 'Cardiology',
+        category: 'Physiology / Clinical Sign',
+        definition: 'A resting heart rate in adults that exceeds 100 beats per minute.',
+        plainEnglish: 'A faster-than-normal heartbeat when a person is at rest.',
+        arabic: 'تسرع القلب',
+        clinicalContext: 'Observed on cardiac monitors, pulse checks, and ECGs. Can be physiological (exercise, anxiety) or related to fever, dehydration, pain, infection, or arrhythmias.',
+        example: 'Triage vital signs noted persistent tachycardia requiring prompt clinical reassessment.',
+        related: ['Bradycardia', 'ECG / Electrocardiogram', 'Sepsis', 'Arrhythmia'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/ency/article/003081.htm'
+      },
+      {
+        id: 'dict-hypertension',
+        term: 'Hypertension',
+        abbrev: 'HTN',
+        specialty: 'Internal Medicine',
+        category: 'Pathology / Clinical Medicine',
+        definition: 'Persistently elevated systemic arterial blood pressure.',
+        plainEnglish: 'High blood pressure pushing against artery walls over time.',
+        arabic: 'ارتفاع ضغط الدم',
+        clinicalContext: 'Routinely screened at outpatient clinics and inpatient admissions. Often asymptomatic but a major risk factor for cardiovascular and renal disease.',
+        example: 'Discussed lifestyle modification counseling observed during the outpatient hypertension clinic.',
+        related: ['Hypotension', 'Cardiology', 'Edema'],
+        sourceName: 'NHS',
+        sourceUrl: 'https://www.nhs.uk/conditions/high-blood-pressure-hypertension/'
+      },
+      {
+        id: 'dict-dyspnea',
+        term: 'Dyspnea',
+        abbrev: 'SOB',
+        specialty: 'Emergency Medicine',
+        category: 'Symptom / Clinical Medicine',
+        definition: 'The subjective sensation of difficult, labored, or uncomfortable breathing.',
+        plainEnglish: 'Shortness of breath or feeling like you cannot get enough air.',
+        arabic: 'ضيق التنفس',
+        clinicalContext: 'A common presenting symptom in the Emergency Department and Internal Medicine wards. Assessed alongside respiratory rate, SpO2, and lung auscultation.',
+        example: 'Observed how nurses positioned a patient with dyspnea upright to ease work of breathing while awaiting clinician review.',
+        related: ['SpO2', 'Auscultation', 'Triage', 'Tachycardia'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/breathingproblems.html'
+      },
+      {
+        id: 'dict-ecg',
+        term: 'Electrocardiogram',
+        abbrev: 'ECG / EKG',
+        specialty: 'Cardiology',
+        category: 'Investigation',
+        definition: 'A non-invasive test that records the electrical activity of the heart over a period of time using skin electrodes.',
+        plainEnglish: 'A quick, painless tracing of the heart’s electrical rhythm.',
+        arabic: 'تخطيط كهربائية القلب',
+        clinicalContext: 'Performed routinely for chest discomfort, palpitations, syncope, or pre-operative assessments.',
+        example: 'Observed proper lead placement for a standard 12-lead ECG in the triage assessment bay.',
+        related: ['Tachycardia', 'Bradycardia', 'Auscultation'],
+        sourceName: 'NHS',
+        sourceUrl: 'https://www.nhs.uk/conditions/electrocardiogram/'
+      },
+      {
+        id: 'dict-cbc',
+        term: 'Complete Blood Count',
+        abbrev: 'CBC / FBC',
+        specialty: 'Laboratory',
+        category: 'Investigation',
+        definition: 'A panel of blood tests evaluating red blood cells, white blood cells, haemoglobin, haematocrit, and platelets.',
+        plainEnglish: 'A common blood test that checks the main types of cells in your blood.',
+        arabic: 'تعداد الدم الكامل',
+        clinicalContext: 'Used to screen for anemia, infection, inflammation, and clotting disorders across nearly all hospital departments.',
+        example: 'Followed specimen labeling and pneumatic tube transport workflow for CBC samples.',
+        related: ['Sepsis', 'Anemia', 'Haemoglobin'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/lab-tests/complete-blood-count-cbc/'
+      },
+      {
+        id: 'dict-sepsis',
+        term: 'Sepsis',
+        abbrev: 'SIRS / qSOFA',
+        specialty: 'Emergency Medicine',
+        category: 'Pathology / Clinical Medicine',
+        definition: 'A life-threatening organ dysfunction caused by a dysregulated host response to infection.',
+        plainEnglish: 'A serious medical emergency where the body’s response to an infection injures its own tissues.',
+        arabic: 'تعفن الدم / الإنتان',
+        clinicalContext: 'Hospitals use early warning scores and sepsis bundles (blood cultures, lactate, timely antimicrobials) to escalate care rapidly.',
+        example: 'Learned about the hospital sepsis screening checklist displayed at the nursing station.',
+        related: ['Tachycardia', 'CBC / Complete Blood Count', 'Triage'],
+        sourceName: 'MSD Manuals',
+        sourceUrl: 'https://www.msdmanuals.com/professional/critical-care-medicine/sepsis-and-septic-shock/sepsis-and-septic-shock'
+      },
+      {
+        id: 'dict-anaphylaxis',
+        term: 'Anaphylaxis',
+        abbrev: 'ANAPH',
+        specialty: 'Emergency Medicine',
+        category: 'Pathology / Clinical Medicine',
+        definition: 'A severe, potentially life-threatening systemic allergic reaction of rapid onset.',
+        plainEnglish: 'A sudden, dangerous allergic reaction affecting breathing or blood pressure.',
+        arabic: 'الحساسية المفرطة / التأق',
+        clinicalContext: 'Recognized by airway/breathing/circulation compromise often accompanied by skin changes; emergency protocols emphasize immediate epinephrine administration.',
+        example: 'Reviewed allergy-band verification procedures during medication preparation observation.',
+        related: ['Dyspnea', 'Triage', 'Tachycardia'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/anaphylaxis.html'
+      },
+      {
+        id: 'dict-auscultation',
+        term: 'Auscultation',
+        abbrev: 'AUSC',
+        specialty: 'Internal Medicine',
+        category: 'Clinical Skill / Procedure',
+        definition: 'The act of listening to internal sounds of the body, typically using a stethoscope, to assess heart, lung, or bowel function.',
+        plainEnglish: 'Listening to the heart, lungs, or abdomen with a stethoscope.',
+        arabic: 'التسمع',
+        clinicalContext: 'A core component of physical examination during bedside ward rounds and clinic consultations.',
+        example: 'Observed clinicians performing systematic lung auscultation from apex to base.',
+        related: ['Dyspnea', 'Electrocardiogram', 'Triage'],
+        sourceName: 'NCBI Bookshelf',
+        sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK345/'
+      },
+      {
+        id: 'dict-triage',
+        term: 'Triage',
+        abbrev: 'CTAS / ESI',
+        specialty: 'Emergency Medicine',
+        category: 'Clinical Workflow',
+        definition: 'The process of assessing and prioritizing patients according to the urgency and severity of their condition.',
+        plainEnglish: 'Sorting patients so the sickest people are seen first.',
+        arabic: 'الفرز الطبي',
+        clinicalContext: 'Performed at Emergency Department arrival to allocate acuity levels and direct patients to the appropriate care zone.',
+        example: 'Observed how triage nurses gather chief complaint and vital signs rapidly to assign acuity.',
+        related: ['Dyspnea', 'Sepsis', 'SpO2'],
+        sourceName: 'NCBI Bookshelf',
+        sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK557583/'
+      },
+      {
+        id: 'dict-spo2',
+        term: 'Oxygen Saturation',
+        abbrev: 'SpO2',
+        specialty: 'Emergency Medicine',
+        category: 'Investigation / Vital Sign',
+        definition: 'The percentage of haemoglobin binding sites in the bloodstream occupied by oxygen, typically measured non-invasively by pulse oximetry.',
+        plainEnglish: 'A finger-clip reading showing how much oxygen your blood is carrying.',
+        arabic: 'تشبع الأكسجين في الدم',
+        clinicalContext: 'Included as a routine vital sign; low readings prompt immediate respiratory assessment.',
+        example: 'Observed how warm hands and proper sensor placement improve SpO2 waveform reliability.',
+        related: ['Dyspnea', 'Triage', 'Tachycardia'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/lab-tests/pulse-oximetry/'
+      },
+      {
+        id: 'dict-hypoglycemia',
+        term: 'Hypoglycemia',
+        abbrev: 'Low BG',
+        specialty: 'Internal Medicine',
+        category: 'Pathology / Clinical Medicine',
+        definition: 'An abnormally low level of glucose in the blood.',
+        plainEnglish: 'Low blood sugar.',
+        arabic: 'نقص سكر الدم',
+        clinicalContext: 'Monitored closely in hospitalized patients receiving insulin or oral hypoglycemic agents; presents with sweating, tremor, or confusion.',
+        example: 'Learned about point-of-care capillary blood glucose monitoring workflows on the medical ward.',
+        related: ['Complete Blood Count', 'Tachycardia'],
+        sourceName: 'MSD Manuals',
+        sourceUrl: 'https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/diabetes-mellitus-and-disorders-of-carbohydrate-metabolism/hypoglycemia'
+      },
+      {
+        id: 'dict-edema',
+        term: 'Edema',
+        abbrev: 'Oedema',
+        specialty: 'Cardiology',
+        category: 'Clinical Sign',
+        definition: 'Visible or palpable swelling caused by excess fluid trapped in the body’s interstitial tissues.',
+        plainEnglish: 'Swelling caused by extra fluid building up under the skin.',
+        arabic: 'الوذمة / التورم',
+        clinicalContext: 'Often assessed in the lower extremities during cardiology, nephrology, and internal medicine examinations.',
+        example: 'During ward round teaching, clinicians demonstrated how pitting vs. non-pitting edema is documented.',
+        related: ['Hypertension', 'Dyspnea'],
+        sourceName: 'MedlinePlus',
+        sourceUrl: 'https://medlineplus.gov/edema.html'
+      }
+    ];
+
+    function getDaysAgoISO(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().split('T')[0];
+    }
+
+    function createSeedData() {
+      const todayISO = getDaysAgoISO(0);
+      return {
+        departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
+        entries: [
+          {
+            id: 'entry-seed-1',
+            date: getDaysAgoISO(1),
+            facility: 'General Teaching Hospital',
+            department: 'Emergency Department',
+            clinicalArea: 'Triage & Rapid Assessment',
+            hours: 4,
+            status: 'Published',
+            tags: ['triage', 'vitals', 'workflow'],
+            observed: {
+              procedures: 'Observed structured initial triage assessments, 12-lead ECG electrode placement, and capillary blood glucose checks.',
+              workflow: 'Arrival -> Registration -> Triage Acuity Scoring -> Allocation to Fast Track or Acute Care bays.',
+              team: 'Triage nurse conducts rapid assessment, emergency physician leads resuscitation/acute management, unit clerk coordinates flow.',
+              patientCare: 'Clear verbal handovers using SBAR format and continuous dignity/privacy maintenance with curtain screening.'
+            },
+            learned: {
+              concepts: 'How early warning scores help identify deteriorating patients before overt instability occurs.',
+              terminology: 'Triage, SpO2, Dyspnea, Tachycardia.',
+              techniques: 'Proper pulse oximeter sensor positioning to avoid motion artifacts.',
+              knowledge: 'The importance of double-checking patient wristbands and allergy status before any intervention.'
+            },
+            terms: [
+              {
+                term: 'Triage',
+                definition: 'The process of assessing and prioritizing patients according to the urgency and severity of their condition.',
+                arabic: 'الفرز الطبي',
+                relevance: 'Essential for patient safety in high-volume emergency settings.',
+                notes: 'Used acuity scale to route urgent respiratory complaints first.'
+              },
+              {
+                term: 'SpO2',
+                definition: 'Percentage of haemoglobin binding sites occupied by oxygen measured via pulse oximetry.',
+                arabic: 'تشبع الأكسجين في الدم',
+                relevance: 'Core vital sign guiding oxygenation and escalation decisions.',
+                notes: 'Poor peripheral perfusion can affect reading accuracy.'
+              }
+            ],
+            questions: [
+              { id: 'q-seed-1', text: 'What are the key criteria separating Level 2 vs Level 3 triage acuity?', completed: false },
+              { id: 'q-seed-2', text: 'When is a venous blood gas preferred over an arterial blood gas?', completed: false }
+            ],
+            reflection: {
+              learnedToday: 'Structured communication keeps the entire ED team aligned during busy shifts.',
+              surprisedMe: 'How quickly multidisciplinary teams organize around a high-acuity arrival without raising their voices.',
+              understandBetter: 'Fluid resuscitation guidelines and early sepsis bundle timing.',
+              improveNext: 'Prepare a small notebook checklist of common vital sign reference ranges.'
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'entry-seed-2',
+            date: getDaysAgoISO(4),
+            facility: 'General Teaching Hospital',
+            department: 'Internal Medicine',
+            clinicalArea: 'Acute Medical Ward',
+            hours: 3.5,
+            status: 'Published',
+            tags: ['ward-round', 'communication', 'cardiology'],
+            observed: {
+              procedures: 'Shadowed morning bedside ward rounds and observed systematic chest auscultation teaching.',
+              workflow: 'Pre-round chart review -> Bedside presentation -> Plan update -> Afternoon task completion.',
+              team: 'Attending physician, residents, clinical pharmacist, and bedside nurses all contributed perspectives.',
+              patientCare: 'Teams consistently asked if patients had questions and explained discharge steps in plain language.'
+            },
+            learned: {
+              concepts: 'Holistic inpatient care considers discharge readiness and social support from day one.',
+              terminology: 'Auscultation, Edema, Hypertension.',
+              techniques: 'How to structure a concise oral case summary for educational review.',
+              knowledge: 'Role of the clinical pharmacist in checking renal dose adjustments.'
+            },
+            terms: [
+              {
+                term: 'Auscultation',
+                definition: 'Listening to internal body sounds using a stethoscope to evaluate heart, lungs, or abdomen.',
+                arabic: 'التسمع',
+                relevance: 'Fundamental bedside clinical examination skill.',
+                notes: 'Systematic comparison of left and right lung fields.'
+              }
+            ],
+            questions: [
+              { id: 'q-seed-3', text: 'How do clinicians differentiate cardiogenic vs non-cardiogenic edema at the bedside?', completed: true }
+            ],
+            reflection: {
+              learnedToday: 'Clear teach-back communication improves patient understanding of medications.',
+              surprisedMe: 'The close collaboration between ward nurses and clinical pharmacists.',
+              understandBetter: 'Common blood pressure medication classes and their side-effect profiles.',
+              improveNext: 'Review normal heart and breath sound terminology before the next ward round.'
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'entry-seed-3',
+            date: getDaysAgoISO(7),
+            facility: 'General Teaching Hospital',
+            department: 'Laboratory',
+            clinicalArea: 'Core Haematology & Biochemistry',
+            hours: 3,
+            status: 'Draft',
+            tags: ['diagnostics', 'lab-workflow'],
+            observed: {
+              procedures: 'Observed automated specimen sorting, barcoding, and quality control calibration checks.',
+              workflow: 'Sample receipt -> Verification -> Centrifugation/Analysis -> Validation -> Result release.',
+              team: 'Medical laboratory scientists and clinical pathologists oversee accuracy and critical-value calls.',
+              patientCare: 'Strict specimen labeling prevents misidentification errors.'
+            },
+            learned: {
+              concepts: 'Pre-analytical factors (hemolysis, labeling) account for many laboratory errors.',
+              terminology: 'Complete Blood Count (CBC).',
+              techniques: 'Understanding tube top color coding for anticoagulants vs serum.',
+              knowledge: 'Critical values trigger immediate documented telephone escalation.'
+            },
+            terms: [
+              {
+                term: 'Complete Blood Count',
+                definition: 'A panel of blood tests evaluating red blood cells, white blood cells, haemoglobin, haematocrit, and platelets.',
+                arabic: 'تعداد الدم الكامل',
+                relevance: 'One of the most frequently ordered baseline hospital investigations.',
+                notes: 'Remember to look up RBC indices.'
+              }
+            ],
+            questions: [
+              { id: 'q-seed-4', text: 'What causes in-vitro hemolysis during blood sample transport?', completed: false }
+            ],
+            reflection: {
+              learnedToday: 'Accurate diagnosis starts long before the sample reaches the analyzer.',
+              surprisedMe: 'The level of automation combined with rigorous human quality control.',
+              understandBetter: 'Coagulation tube fill-line importance.',
+              improveNext: 'Complete drafting notes on biochemistry turnaround times.'
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+        ],
+        library: [
+          {
+            id: 'lib-seed-1',
+            term: 'Triage',
+            category: 'Clinical Workflow',
+            definition: 'The process of assessing and prioritizing patients according to the urgency and severity of their condition.',
+            arabic: 'الفرز الطبي',
+            relevance: 'Used across emergency settings to ensure time-critical cases are seen immediately.',
+            example: 'Triage nurse assigned acuity level based on airway, breathing, circulation, and vital signs.',
+            notes: 'Observed directly during Emergency Department volunteering.',
+            sourceType: 'Reference Entry',
+            sourceName: 'NCBI Bookshelf',
+            sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK557583/',
+            createdAt: todayISO
+          },
+          {
+            id: 'lib-seed-2',
+            term: 'Auscultation',
+            category: 'Clinical Skill / Procedure',
+            definition: 'Listening to internal sounds of the body, typically with a stethoscope, to assess heart, lung, or bowel function.',
+            arabic: 'التسمع',
+            relevance: 'Core component of bedside physical assessment in internal medicine and cardiology.',
+            example: 'Systematic bilateral auscultation was demonstrated during ward round teaching.',
+            notes: 'Practice terminology for normal vesicular breath sounds.',
+            sourceType: 'Reference Entry',
+            sourceName: 'NCBI Bookshelf',
+            sourceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK345/',
+            createdAt: todayISO
+          },
+          {
+            id: 'lib-seed-3',
+            term: 'Complete Blood Count',
+            category: 'Investigation',
+            definition: 'A panel of blood tests evaluating red blood cells, white blood cells, haemoglobin, haematocrit, and platelets.',
+            arabic: 'تعداد الدم الكامل',
+            relevance: 'Baseline investigation for anemia, infection, inflammation, and clotting.',
+            example: 'CBC sample sent in lavender-top EDTA tube via pneumatic system.',
+            notes: 'Personal note: check why EDTA is used instead of citrate.',
+            sourceType: 'Personal Notes',
+            sourceName: '',
+            sourceUrl: '',
+            createdAt: todayISO
+          },
+          {
+            id: 'lib-seed-4',
+            term: 'Dyspnea',
+            category: 'Symptom / Clinical Medicine',
+            definition: 'The subjective sensation of difficult, labored, or uncomfortable breathing.',
+            arabic: 'ضيق التنفس',
+            relevance: 'High-priority symptom evaluated alongside SpO2 and respiratory rate.',
+            example: 'Positioning a patient upright can help reduce subjective work of breathing.',
+            notes: 'Often abbreviated as SOB in clinical notes.',
+            sourceType: 'Reference Entry',
+            sourceName: 'MedlinePlus',
+            sourceUrl: 'https://medlineplus.gov/breathingproblems.html',
+            createdAt: todayISO
+          }
+        ],
+        termOfDay: {
+          currentTermId: 'lib-seed-1',
+          lastDate: todayISO,
+          reviewedIds: [],
+          shownHistory: ['lib-seed-1']
+        },
+        cachedSearches: []
+      };
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = loadState();
+    let currentView = 'dashboard';
+    let selectedDeptId = null;
+
+    // Filters for Daily Learning Log
+    let logFilters = {
+      search: '',
+      department: 'All',
+      status: 'All',
+      date: '',
+      sort: 'newest'
+    };
+
+    // Filters for Knowledge Library
+    let libraryFilters = {
+      search: '',
+      category: 'All',
+      sourceType: 'All'
+    };
+
+    // Dictionary search query
+    let dictQuery = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = createSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid state');
+        return {
+          departments: Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
+          entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+          library: Array.isArray(parsed.library) ? parsed.library : [],
+          termOfDay: parsed.termOfDay && typeof parsed.termOfDay === 'object' ? parsed.termOfDay : { currentTermId: null, lastDate: '', reviewedIds: [], shownHistory: [] },
+          cachedSearches: Array.isArray(parsed.cachedSearches) ? parsed.cachedSearches : []
+        };
+      } catch (e) {
+        console.error('Failed to load state from localStorage:', e);
+        const seed = createSeedData();
+        return seed;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Could not save to localStorage (storage may be full).', 'error');
+      }
+    }
+
+    // =========================================================================
+    // UTILITY HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '—';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-navy text-white border-emerald-500',
+        error: 'bg-red-700 text-white border-red-400',
+        info: 'bg-clinical-blue text-white border-blue-300'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium flex items-center gap-2 transition-all duration-200 ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const okBtn = document.getElementById('confirm-ok-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      document.getElementById('modal-card').innerHTML = '';
+    }
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-3xl') {
+      const root = document.getElementById('modal-root');
+      const card = document.getElementById('modal-card');
+      card.className = `bg-white rounded-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto`;
+      card.innerHTML = htmlContent;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    // =========================================================================
+    // MEDICAL TERM OF THE DAY LOGIC
+    // =========================================================================
+    function getOrPickTermOfDay(forceNext = false) {
+      if (!state.library.length) return null;
+      const todayISO = getDaysAgoISO(0);
+      let tod = state.termOfDay || { currentTermId: null, lastDate: '', reviewedIds: [], shownHistory: [] };
+      if (!Array.isArray(tod.reviewedIds)) tod.reviewedIds = [];
+      if (!Array.isArray(tod.shownHistory)) tod.shownHistory = [];
+
+      const exists = state.library.find(t => t.id === tod.currentTermId);
+
+      if (!forceNext && exists && tod.lastDate === todayISO) {
+        return exists;
+      }
+
+      if (state.library.length === 1) {
+        const single = state.library[0];
+        tod.currentTermId = single.id;
+        tod.lastDate = todayISO;
+        if (!tod.shownHistory.includes(single.id)) tod.shownHistory.push(single.id);
+        state.termOfDay = tod;
+        saveState();
+        return single;
+      }
+
+      // Prefer terms not yet shown in history
+      let candidates = state.library.filter(t => !tod.shownHistory.includes(t.id) && t.id !== tod.currentTermId);
+      if (!candidates.length) {
+        // Reset history except current term to avoid immediate repeat
+        tod.shownHistory = tod.currentTermId ? [tod.currentTermId] : [];
+        candidates = state.library.filter(t => t.id !== tod.currentTermId);
+      }
+      const next = candidates[Math.floor(Math.random() * candidates.length)] || state.library[0];
+      tod.currentTermId = next.id;
+      tod.lastDate = todayISO;
+      tod.shownHistory.push(next.id);
+      state.termOfDay = tod;
+      saveState();
+      return next;
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function navigate(view, deptId = null) {
+      currentView = view;
+      selectedDeptId = deptId;
+      updateNavStyles();
+      closeMobileDrawer();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isActive = btn.dataset.view === currentView;
+        btn.classList.toggle('nav-active', isActive);
+        btn.classList.toggle('nav-inactive', !isActive);
+      });
+      document.querySelectorAll('.bottom-nav-link').forEach(btn => {
+        const isActive = btn.dataset.view === currentView;
+        btn.classList.toggle('text-clinical-blue', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-drawer-overlay').classList.add('hidden');
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-drawer-overlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // VIEW RENDERER DISPATCHER
+    // =========================================================================
+    function renderCurrentView() {
+      const main = document.getElementById('main-content');
+      switch (currentView) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'log': renderDailyLog(main); break;
+        case 'departments': renderDepartments(main); break;
+        case 'library': renderLibrary(main); break;
+        case 'dictionary': renderDictionary(main); break;
+        case 'review': renderLearningReview(main); break;
+        case 'settings': renderSettings(main); break;
+        default: renderDashboard(main);
+      }
+    }
+
+    // =========================================================================
+    // 1. DASHBOARD VIEW
+    // =========================================================================
+    function renderDashboard(container) {
+      const uniqueDates = new Set(state.entries.map(e => e.date).filter(Boolean));
+      const uniqueDepts = new Set(state.entries.map(e => e.department).filter(Boolean));
+      const totalTerms = state.library.length;
+      const totDayTerm = getOrPickTermOfDay(false);
+      const isReviewed = totDayTerm && state.termOfDay.reviewedIds.includes(totDayTerm.id);
+
+      const recentEntries = [...state.entries]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 4);
+
+      const recentConcepts = [...state.library].slice(-5).reverse();
+
+      // Build last 8 weeks activity chart data
+      const activityBuckets = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(d.getDate() - (i * 7));
+        const weekStart = new Date(d);
+        weekStart.setDate(weekStart.getDate() - 6);
+        const label = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        const count = state.entries.filter(e => {
+          if (!e.date) return false;
+          const ed = new Date(e.date + 'T00:00:00');
+          return ed >= weekStart && ed <= d;
+        }).length;
+        activityBuckets.push({ label, count });
+      }
+      const maxCount = Math.max(2, ...activityBuckets.map(b => b.count));
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Welcome Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-navy tracking-tight">Welcome back to your workspace</h2>
+              <p class="text-sm text-slate-500 mt-1">Document, organize, and review your hospital volunteering learning experiences.</p>
+            </div>
+            <button onclick="openEntryModal()" class="inline-flex items-center justify-center gap-2 bg-clinical-blue hover:bg-clinical-blueHover text-white font-medium text-sm px-5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>New Entry</span>
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Days Recorded</span>
+                <span class="w-9 h-9 rounded-xl bg-blue-50 text-clinical-blue flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                </span>
+              </div>
+              <p class="text-3xl font-bold text-navy mt-3">${uniqueDates.size}</p>
+              <p class="text-xs text-slate-500 mt-1">Unique volunteering dates</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Learning Entries</span>
+                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                </span>
+              </div>
+              <p class="text-3xl font-bold text-navy mt-3">${state.entries.length}</p>
+              <p class="text-xs text-slate-500 mt-1">${state.entries.filter(e => e.status === 'Draft').length} draft(s) saved</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Depts Explored</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-clinical-green flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18"/></svg>
+                </span>
+              </div>
+              <p class="text-3xl font-bold text-navy mt-3">${uniqueDepts.size}</p>
+              <p class="text-xs text-slate-500 mt-1">Of ${state.departments.length} available</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Medical Terms</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                </span>
+              </div>
+              <p class="text-3xl font-bold text-navy mt-3">${totalTerms}</p>
+              <p class="text-xs text-slate-500 mt-1">Saved in library</p>
+            </div>
+          </div>
+
+          <!-- Medical Term of the Day Card -->
+          <div class="bg-gradient-to-br from-navy to-navy-light text-white rounded-2xl p-6 card-shadow relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-64 h-64 bg-clinical-blue/10 rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                  </span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Medical Term of the Day</span>
+                </div>
+                ${totDayTerm ? `
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 text-blue-100">${escapeHtml(totDayTerm.category || 'General')}</span>
+                    ${isReviewed ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Reviewed</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              ${totDayTerm ? `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div class="lg:col-span-2 space-y-2.5">
+                    <div class="flex flex-wrap items-baseline gap-3">
+                      <h3 class="text-2xl font-bold tracking-tight">${escapeHtml(totDayTerm.term)}</h3>
+                      ${totDayTerm.arabic ? `<span class="text-lg text-blue-200 font-medium rtl-text">${escapeHtml(totDayTerm.arabic)}</span>` : ''}
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(totDayTerm.definition)}</p>
+                    ${totDayTerm.relevance ? `<p class="text-xs text-blue-200"><strong class="text-white">Clinical relevance:</strong> ${escapeHtml(totDayTerm.relevance)}</p>` : ''}
+                    ${totDayTerm.example ? `<p class="text-xs text-slate-300 italic bg-white/5 border border-white/10 rounded-xl px-3.5 py-2">"${escapeHtml(totDayTerm.example)}"</p>` : ''}
+                  </div>
+                  <div class="flex flex-col justify-end gap-2">
+                    <button onclick="markTermOfDayReviewed('${totDayTerm.id}')" class="w-full py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 ${isReviewed ? 'bg-emerald-600/40 text-emerald-100 border border-emerald-400/30' : 'bg-clinical-green hover:bg-emerald-700 text-white'}">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                      <span>${isReviewed ? 'Marked as Reviewed' : 'Mark as Reviewed'}</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="nextTermOfDay()" class="py-2 px-3 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition">Next Term</button>
+                      <button onclick="viewTermInLibrary('${escapeHtml(totDayTerm.term).replace(/'/g, "\\'")}')" class="py-2 px-3 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition">View in Library</button>
+                    </div>
+                  </div>
+                </div>
+              ` : `
+                <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 class="text-lg font-semibold">Your Knowledge Library is empty</h3>
+                    <p class="text-sm text-slate-300 mt-1">Add your first medical term or save one from the Medical Dictionary to activate Term of the Day.</p>
+                  </div>
+                  <button onclick="navigate('dictionary')" class="px-4 py-2.5 bg-clinical-blue hover:bg-clinical-blueHover text-white text-sm font-medium rounded-xl transition shrink-0">Browse Dictionary</button>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Chart + Recent Entries Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Learning Activity Chart -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow lg:col-span-2">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h3 class="text-base font-semibold text-navy">Learning Activity Over Time</h3>
+                  <p class="text-xs text-slate-500">Entries recorded over the last 6 weeks</p>
+                </div>
+              </div>
+              <div class="h-52 flex items-end justify-between gap-3 pt-6 px-2 border-b border-slate-200">
+                ${activityBuckets.map(b => {
+                  const pct = Math.max(6, Math.round((b.count / maxCount) * 100));
+                  return `
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+                      <span class="text-xs font-semibold text-navy">${b.count}</span>
+                      <div class="w-full max-w-[48px] bg-clinical-blue/90 group-hover:bg-clinical-blue rounded-t-xl transition-all duration-300" style="height: ${b.count === 0 ? 6 : pct}%"></div>
+                      <span class="text-[11px] text-slate-500 whitespace-nowrap pb-2">${b.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Recently Studied Concepts -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-semibold text-navy">Recently Studied</h3>
+                <button onclick="navigate('library')" class="text-xs font-medium text-clinical-blue hover:underline">View all</button>
+              </div>
+              ${recentConcepts.length ? `
+                <div class="space-y-3">
+                  ${recentConcepts.map(item => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition cursor-pointer" onclick="viewTermInLibrary('${escapeHtml(item.term).replace(/'/g, "\\'")}')">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-navy truncate">${escapeHtml(item.term)}</span>
+                        <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${item.sourceType === 'Reference Entry' ? 'bg-blue-50 text-clinical-blue' : 'bg-emerald-50 text-clinical-green'} shrink-0">${item.sourceType === 'Reference Entry' ? 'Reference' : 'Note'}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(item.definition)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-sm text-slate-400 py-8 text-center">No terms saved yet.</p>`}
+            </div>
+          </div>
+
+          <!-- Recent Journal Entries -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold text-navy">Recent Journal Entries</h3>
+              <button onclick="navigate('log')" class="text-xs font-medium text-clinical-blue hover:underline">Open Learning Log</button>
+            </div>
+            ${recentEntries.length ? `
+              <div class="divide-y divide-slate-100">
+                ${recentEntries.map(entry => `
+                  <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-semibold text-navy">${escapeHtml(entry.department)}</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-xs text-slate-500">${escapeHtml(entry.clinicalArea || entry.facility)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${entry.status === 'Published' ? 'bg-emerald-50 text-clinical-green' : 'bg-amber-50 text-amber-700'}">${escapeHtml(entry.status)}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-1 truncate">${escapeHtml(entry.reflection?.learnedToday || entry.observed?.procedures || 'Clinical learning entry')}</p>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="text-xs text-slate-400">${formatDate(entry.date)}</span>
+                      <button onclick="openEntryModal('${entry.id}')" class="px-3 py-1.5 text-xs font-medium text-clinical-blue bg-blue-50 hover:bg-blue-100 rounded-lg transition">Open</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="text-center py-8">
+                <p class="text-sm text-slate-500">No journal entries yet. Start by recording your first volunteering day.</p>
+                <button onclick="openEntryModal()" class="mt-3 px-4 py-2 bg-clinical-blue text-white text-sm font-medium rounded-xl hover:bg-clinical-blueHover transition">+ Create Entry</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function markTermOfDayReviewed(termId) {
+      if (!state.termOfDay.reviewedIds.includes(termId)) {
+        state.termOfDay.reviewedIds.push(termId);
+        saveState();
+        showToast('Term marked as reviewed!');
+      } else {
+        state.termOfDay.reviewedIds = state.termOfDay.reviewedIds.filter(id => id !== termId);
+        saveState();
+        showToast('Removed reviewed mark.', 'info');
+      }
+      renderDashboard(document.getElementById('main-content'));
+    }
+
+    function nextTermOfDay() {
+      if (state.library.length <= 1) {
+        showToast('Add more terms to your library to cycle through them.', 'info');
+        return;
+      }
+      getOrPickTermOfDay(true);
+      renderDashboard(document.getElementById('main-content'));
+    }
+
+    function viewTermInLibrary(termText) {
+      libraryFilters.search = termText;
+      libraryFilters.category = 'All';
+      libraryFilters.sourceType = 'All';
+      navigate('library');
+    }
+
+    // =========================================================================
+    // 2. DAILY LEARNING LOG VIEW
+    // =========================================================================
+    function renderDailyLog(container) {
+      let filtered = [...state.entries];
+      if (logFilters.search.trim()) {
+        const q = logFilters.search.toLowerCase();
+        filtered = filtered.filter(e =>
+          (e.department || '').toLowerCase().includes(q) ||
+          (e.facility || '').toLowerCase().includes(q) ||
+          (e.clinicalArea || '').toLowerCase().includes(q) ||
+          (e.tags || []).some(t => t.toLowerCase().includes(q)) ||
+          (e.observed?.procedures || '').toLowerCase().includes(q) ||
+          (e.learned?.concepts || '').toLowerCase().includes(q) ||
+          (e.reflection?.learnedToday || '').toLowerCase().includes(q)
+        );
+      }
+      if (logFilters.department !== 'All') {
+        filtered = filtered.filter(e => e.department === logFilters.department);
+      }
+      if (logFilters.status !== 'All') {
+        filtered = filtered.filter(e => e.status === logFilters.status);
+      }
+      if (logFilters.date) {
+        filtered = filtered.filter(e => e.date === logFilters.date);
+      }
+      filtered.sort((a, b) => logFilters.sort === 'newest'
+        ? (b.date || '').localeCompare(a.date || '')
+        : (a.date || '').localeCompare(b.date || '')
+      );
+
+      const deptOptions = state.departments.map(d => `<option value="${escapeHtml(d.name)}" ${logFilters.department === d.name ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('');
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-navy tracking-tight">Daily Learning Log</h2>
+              <p class="text-sm text-slate-500 mt-1">Structured reflections, department workflows, terminology, and research questions.</p>
+            </div>
+            <button onclick="openEntryModal()" class="inline-flex items-center justify-center gap-2 bg-clinical-blue hover:bg-clinical-blueHover text-white font-medium text-sm px-5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>New Learning Entry</span>
+            </button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input type="text" placeholder="Search entries, tags..." value="${escapeHtml(logFilters.search)}" oninput="logFilters.search = this.value; renderDailyLog(document.getElementById('main-content'));" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-clinical-blue/30 focus:border-clinical-blue" />
+            <select onchange="logFilters.department = this.value; renderDailyLog(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-clinical-blue/30">
+              <option value="All">All Departments</option>
+              ${deptOptions}
+            </select>
+            <select onchange="logFilters.status = this.value; renderDailyLog(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-clinical-blue/30">
+              <option value="All" ${logFilters.status === 'All' ? 'selected' : ''}>All Statuses</option>
+              <option value="Published" ${logFilters.status === 'Published' ? 'selected' : ''}>Published</option>
+              <option value="Draft" ${logFilters.status === 'Draft' ? 'selected' : ''}>Draft</option>
+            </select>
+            <input type="date" value="${escapeHtml(logFilters.date)}" onchange="logFilters.date = this.value; renderDailyLog(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-clinical-blue/30" />
+            <select onchange="logFilters.sort = this.value; renderDailyLog(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-clinical-blue/30">
+              <option value="newest" ${logFilters.sort === 'newest' ? 'selected' : ''}>Newest First</option>
+              <option value="oldest" ${logFilters.sort === 'oldest' ? 'selected' : ''}>Oldest First</option>
+            </select>
+          </div>
+
+          <!-- Entries List -->
+          ${filtered.length ? `
+            <div class="space-y-4">
+              ${filtered.map(entry => `
+                <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 card-shadow hover:border-slate-300 transition">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-lg font-bold text-navy">${escapeHtml(entry.department)}</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${entry.status === 'Published' ? 'bg-emerald-50 text-clinical-green' : 'bg-amber-50 text-amber-700'}">${escapeHtml(entry.status)}</span>
+                        ${entry.hours ? `<span class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">${escapeHtml(entry.hours)} hrs</span>` : ''}
+                      </div>
+                      <p class="text-xs text-slate-500 mt-1">${formatDate(entry.date)} • ${escapeHtml(entry.facility)}${entry.clinicalArea ? ' • ' + escapeHtml(entry.clinicalArea) : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="openEntryModal('${entry.id}')" class="px-3 py-1.5 text-xs font-medium text-clinical-blue bg-blue-50 hover:bg-blue-100 rounded-lg transition">Edit / View</button>
+                      <button onclick="deleteEntry('${entry.id}')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">Delete</button>
+                    </div>
+                  </div>
+                  ${entry.observed?.procedures ? `<p class="text-sm text-slate-700 mt-3 line-clamp-2"><strong class="text-navy">Observed:</strong> ${escapeHtml(entry.observed.procedures)}</p>` : ''}
+                  ${entry.reflection?.learnedToday ? `<p class="text-sm text-slate-600 mt-1.5 line-clamp-2"><strong class="text-navy">Key takeaway:</strong> ${escapeHtml(entry.reflection.learnedToday)}</p>` : ''}
+                  <div class="flex flex-wrap items-center gap-2 mt-4">
+                    ${(entry.tags || []).map(tag => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">#${escapeHtml(tag)}</span>`).join('')}
+                    ${(entry.terms || []).length ? `<span class="text-[11px] text-clinical-blue bg-blue-50 px-2 py-0.5 rounded-md">${entry.terms.length} term(s)</span>` : ''}
+                    ${(entry.questions || []).length ? `<span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">${entry.questions.length} question(s)</span>` : ''}
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl p-12 border border-slate-200/80 text-center">
+              <p class="text-sm text-slate-500">No learning entries match your filters.</p>
+              <button onclick="logFilters={search:'',department:'All',status:'All',date:'',sort:'newest'};renderDailyLog(document.getElementById('main-content'));" class="mt-3 text-xs font-medium text-clinical-blue hover:underline">Clear filters</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function deleteEntry(id) {
+      showConfirm('Delete Learning Entry', 'Are you sure you want to permanently delete this journal entry? Terms already saved in your Knowledge Library will remain.', () => {
+        state.entries = state.entries.filter(e => e.id !== id);
+        saveState();
+        showToast('Entry deleted.');
+        renderCurrentView();
+      });
+    }
+
+    // Entry Create/Edit Modal
+    function openEntryModal(entryId = null, prefillDepartment = '') {
+      const existing = entryId ? state.entries.find(e => e.id === entryId) : null;
+      const entry = existing ? JSON.parse(JSON.stringify(existing)) : {
+        id: null,
+        date: getDaysAgoISO(0),
+        facility: '',
+        department: prefillDepartment || (state.departments[0]?.name || 'Emergency Department'),
+        clinicalArea: '',
+        hours: '',
+        status: 'Published',
+        tags: [],
+        observed: { procedures: '', workflow: '', team: '', patientCare: '' },
+        learned: { concepts: '', terminology: '', techniques: '', knowledge: '' },
+        terms: [],
+        questions: [],
+        reflection: { learnedToday: '', surprisedMe: '', understandBetter: '', improveNext: '' }
+      };
+
+      const deptOptions = state.departments.map(d => `<option value="${escapeHtml(d.name)}" ${entry.department === d.name ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('');
+
+      openModal(`
+        <div class="px-6 py-4 bg-navy text-white flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-bold">${existing ? 'Edit Learning Entry' : 'New Daily Learning Entry'}</h3>
+            <p class="text-[11px] text-slate-300">Do not enter patient names, MRNs, or identifiable details.</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="entry-form" class="p-6 overflow-y-auto space-y-6 scrollbar-thin flex-1">
+          <!-- General Info -->
+          <section class="space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">General Information</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Date *</label>
+                <input name="date" type="date" required value="${escapeHtml(entry.date)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Hospital / Facility *</label>
+                <input name="facility" type="text" required placeholder="e.g. General Teaching Hospital" value="${escapeHtml(entry.facility)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Department *</label>
+                <select name="department" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">${deptOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Clinical Area</label>
+                <input name="clinicalArea" type="text" placeholder="e.g. Triage, Ward B, Clinic 4" value="${escapeHtml(entry.clinicalArea)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Volunteering Hours (optional)</label>
+                <input name="hours" type="number" step="0.5" min="0" placeholder="e.g. 4" value="${escapeHtml(entry.hours)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Tags (comma separated)</label>
+                <input name="tags" type="text" placeholder="triage, ward-round, ethics" value="${escapeHtml((entry.tags || []).join(', '))}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+            </div>
+          </section>
+
+          <!-- What I Observed -->
+          <section class="space-y-3 border-t border-slate-100 pt-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">What I Observed (Non-Identifiable)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">General procedures</label>
+                <textarea name="obs_procedures" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.observed?.procedures)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Department workflow</label>
+                <textarea name="obs_workflow" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.observed?.workflow)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Healthcare team responsibilities</label>
+                <textarea name="obs_team" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.observed?.team)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Patient-care processes</label>
+                <textarea name="obs_patientCare" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.observed?.patientCare)}</textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- What I Learned -->
+          <section class="space-y-3 border-t border-slate-100 pt-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">What I Learned</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Medical concepts</label>
+                <textarea name="lrn_concepts" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.learned?.concepts)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Clinical terminology summary</label>
+                <textarea name="lrn_terminology" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.learned?.terminology)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">New procedures or techniques</label>
+                <textarea name="lrn_techniques" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.learned?.techniques)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Healthcare knowledge</label>
+                <textarea name="lrn_knowledge" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.learned?.knowledge)}</textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Medical Terminology Repeatable -->
+          <section class="space-y-3 border-t border-slate-100 pt-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">Medical Terminology</h4>
+                <p class="text-[11px] text-slate-500">New terms are automatically synced to your Knowledge Library.</p>
+              </div>
+              <button type="button" onclick="addTermRow()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-50 text-clinical-blue hover:bg-blue-100">+ Add Term</button>
+            </div>
+            <div id="entry-terms-list" class="space-y-3"></div>
+          </section>
+
+          <!-- Questions to Research -->
+          <section class="space-y-3 border-t border-slate-100 pt-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">Questions to Research</h4>
+              <button type="button" onclick="addQuestionRow()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-50 text-clinical-blue hover:bg-blue-100">+ Add Question</button>
+            </div>
+            <div id="entry-questions-list" class="space-y-2"></div>
+          </section>
+
+          <!-- Personal Reflection -->
+          <section class="space-y-3 border-t border-slate-100 pt-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-blue">Personal Reflection</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">What did I learn today?</label>
+                <textarea name="ref_learnedToday" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.reflection?.learnedToday)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">What surprised me?</label>
+                <textarea name="ref_surprisedMe" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.reflection?.surprisedMe)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">What would I like to understand better?</label>
+                <textarea name="ref_understandBetter" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.reflection?.understandBetter)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">What could I improve next time?</label>
+                <textarea name="ref_improveNext" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(entry.reflection?.improveNext)}</textarea>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 shrink-0">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="button" onclick="saveEntryFromForm('${entry.id || ''}', 'Draft')" class="px-4 py-2 text-sm font-medium text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-xl">Save as Draft</button>
+          <button type="button" onclick="saveEntryFromForm('${entry.id || ''}', 'Published')" class="px-5 py-2 text-sm font-medium text-white bg-clinical-blue hover:bg-clinical-blueHover rounded-xl">Publish Entry</button>
+        </div>
+      `);
+
+      // Populate repeatable terms and questions
+      (entry.terms || []).forEach(t => addTermRow(t));
+      (entry.questions || []).forEach(q => addQuestionRow(q));
+    }
+
+    function addTermRow(t = {}) {
+      const container = document.getElementById('entry-terms-list');
+      const div = document.createElement('div');
+      div.className = 'term-row p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+      div.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" data-field="term" placeholder="Medical term *" value="${escapeHtml(t.term || '')}" class="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+          <input type="text" data-field="arabic" placeholder="Arabic translation (optional)" value="${escapeHtml(t.arabic || '')}" class="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white rtl-text" />
+          <div class="flex gap-1.5">
+            <input type="text" data-field="relevance" placeholder="Clinical relevance" value="${escapeHtml(t.relevance || '')}" class="flex-1 px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+            <button type="button" onclick="this.closest('.term-row').remove()" class="px-2 text-red-500 hover:bg-red-50 rounded-lg" title="Remove">&times;</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" data-field="definition" placeholder="Definition" value="${escapeHtml(t.definition || '')}" class="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+          <input type="text" data-field="notes" placeholder="Personal notes" value="${escapeHtml(t.notes || '')}" class="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white" />
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function addQuestionRow(q = {}) {
+      const container = document.getElementById('entry-questions-list');
+      const div = document.createElement('div');
+      div.className = 'question-row flex items-center gap-2';
+      div.innerHTML = `
+        <input type="checkbox" data-field="completed" ${q.completed ? 'checked' : ''} class="w-4 h-4 accent-clinical-green rounded" title="Mark completed" />
+        <input type="text" data-field="text" placeholder="Question to research later..." value="${escapeHtml(q.text || '')}" class="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded-lg" />
+        <button type="button" onclick="this.closest('.question-row').remove()" class="px-2 py-1 text-red-500 hover:bg-red-50 rounded-lg">&times;</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function saveEntryFromForm(existingId, status) {
+      const form = document.getElementById('entry-form');
+      if (!form.date.value || !form.facility.value.trim()) {
+        showToast('Please enter a date and hospital/facility name.', 'error');
+        return;
+      }
+
+      const terms = Array.from(document.querySelectorAll('#entry-terms-list .term-row')).map(row => ({
+        term: row.querySelector('[data-field="term"]').value.trim(),
+        arabic: row.querySelector('[data-field="arabic"]').value.trim(),
+        relevance: row.querySelector('[data-field="relevance"]').value.trim(),
+        definition: row.querySelector('[data-field="definition"]').value.trim(),
+        notes: row.querySelector('[data-field="notes"]').value.trim()
+      })).filter(t => t.term);
+
+      const questions = Array.from(document.querySelectorAll('#entry-questions-list .question-row')).map(row => ({
+        id: generateId('q'),
+        text: row.querySelector('[data-field="text"]').value.trim(),
+        completed: row.querySelector('[data-field="completed"]').checked
+      })).filter(q => q.text);
+
+      const payload = {
+        id: existingId || generateId('entry'),
+        date: form.date.value,
+        facility: form.facility.value.trim(),
+        department: form.department.value,
+        clinicalArea: form.clinicalArea.value.trim(),
+        hours: form.hours.value ? parseFloat(form.hours.value) : '',
+        status,
+        tags: form.tags.value.split(',').map(s => s.trim()).filter(Boolean),
+        observed: {
+          procedures: form.obs_procedures.value.trim(),
+          workflow: form.obs_workflow.value.trim(),
+          team: form.obs_team.value.trim(),
+          patientCare: form.obs_patientCare.value.trim()
+        },
+        learned: {
+          concepts: form.lrn_concepts.value.trim(),
+          terminology: form.lrn_terminology.value.trim(),
+          techniques: form.lrn_techniques.value.trim(),
+          knowledge: form.lrn_knowledge.value.trim()
+        },
+        terms,
+        questions,
+        reflection: {
+          learnedToday: form.ref_learnedToday.value.trim(),
+          surprisedMe: form.ref_surprisedMe.value.trim(),
+          understandBetter: form.ref_understandBetter.value.trim(),
+          improveNext: form.ref_improveNext.value.trim()
+        },
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingId) {
+        const idx = state.entries.findIndex(e => e.id === existingId);
+        if (idx >= 0) {
+          payload.createdAt = state.entries[idx].createdAt;
+          state.entries[idx] = payload;
+        }
+      } else {
+        payload.createdAt = new Date().toISOString();
+        state.entries.unshift(payload);
+      }
+
+      // Auto-sync new terminology to Medical Knowledge Library (preventing duplicates)
+      let syncedCount = 0;
+      terms.forEach(t => {
+        const exists = state.library.some(l => l.term.toLowerCase() === t.term.toLowerCase());
+        if (!exists) {
+          state.library.push({
+            id: generateId('lib'),
+            term: t.term,
+            category: 'Medical Term',
+            definition: t.definition || 'Added from Daily Learning Log.',
+            arabic: t.arabic || '',
+            relevance: t.relevance || '',
+            example: '',
+            notes: t.notes || '',
+            sourceType: 'Personal Notes',
+            sourceName: '',
+            sourceUrl: '',
+            createdAt: getDaysAgoISO(0)
+          });
+          syncedCount++;
+        }
+      });
+
+      saveState();
+      closeModal();
+      showToast(`Entry ${status === 'Draft' ? 'saved as draft' : 'published'}${syncedCount ? ` (${syncedCount} new term${syncedCount > 1 ? 's' : ''} synced to Library)` : ''}!`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 3. DEPARTMENT EXPLORER VIEW
+    // =========================================================================
+    function renderDepartments(container) {
+      if (selectedDeptId) {
+        const dept = state.departments.find(d => d.id === selectedDeptId);
+        if (dept) {
+          const deptEntries = state.entries.filter(e => e.department === dept.name).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          const deptTerms = [];
+          deptEntries.forEach(e => (e.terms || []).forEach(t => deptTerms.push(t)));
+          container.innerHTML = `
+            <div class="space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <button onclick="selectedDeptId=null;renderDepartments(document.getElementById('main-content'));" class="text-xs font-medium text-clinical-blue hover:underline flex items-center gap-1 mb-2">
+                    &larr; Back to all departments
+                  </button>
+                  <h2 class="text-2xl font-bold text-navy">${escapeHtml(dept.name)}</h2>
+                  <p class="text-sm text-slate-500 mt-1">${escapeHtml(dept.description)}</p>
+                </div>
+                <button onclick="openEntryModal(null, '${escapeHtml(dept.name).replace(/'/g, "\\'")}')" class="inline-flex items-center justify-center gap-2 bg-clinical-blue hover:bg-clinical-blueHover text-white font-medium text-sm px-5 py-2.5 rounded-xl transition shrink-0">
+                  + Log Entry for ${escapeHtml(dept.name)}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-4">
+                  <h3 class="text-base font-semibold text-navy">Related Journal Entries (${deptEntries.length})</h3>
+                  ${deptEntries.length ? deptEntries.map(e => `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-navy">${formatDate(e.date)} • ${escapeHtml(e.clinicalArea || e.facility)}</span>
+                        <button onclick="openEntryModal('${e.id}')" class="text-xs font-medium text-clinical-blue hover:underline">Open</button>
+                      </div>
+                      ${e.observed?.procedures ? `<p class="text-sm text-slate-700 mt-2"><strong class="text-navy">Procedures:</strong> ${escapeHtml(e.observed.procedures)}</p>` : ''}
+                      ${e.observed?.workflow ? `<p class="text-sm text-slate-600 mt-1"><strong class="text-navy">Workflow:</strong> ${escapeHtml(e.observed.workflow)}</p>` : ''}
+                    </div>
+                  `).join('') : `
+                    <div class="bg-white rounded-2xl p-10 border border-slate-200/80 text-center text-sm text-slate-500">
+                      No entries recorded for ${escapeHtml(dept.name)} yet.
+                    </div>
+                  `}
+                </div>
+
+                <div class="space-y-4">
+                  <h3 class="text-base font-semibold text-navy">Recorded Terminology (${deptTerms.length})</h3>
+                  <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow space-y-3">
+                    ${deptTerms.length ? deptTerms.map(t => `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-sm font-semibold text-navy">${escapeHtml(t.term)}</span>
+                          ${t.arabic ? `<span class="text-xs text-clinical-blue rtl-text">${escapeHtml(t.arabic)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1">${escapeHtml(t.definition)}</p>
+                      </div>
+                    `).join('') : `<p class="text-xs text-slate-400 text-center py-4">No terms logged under this department yet.</p>`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-navy tracking-tight">Department Explorer</h2>
+              <p class="text-sm text-slate-500 mt-1">Organize observations, workflows, and terminology by clinical department.</p>
+            </div>
+            <button onclick="openAddDepartmentModal()" class="inline-flex items-center justify-center gap-2 bg-clinical-blue hover:bg-clinical-blueHover text-white font-medium text-sm px-5 py-2.5 rounded-xl transition shrink-0">
+              + Add Custom Department
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.departments.map(d => {
+              const count = state.entries.filter(e => e.department === d.name).length;
+              return `
+                <div onclick="selectedDeptId='${d.id}';renderDepartments(document.getElementById('main-content'));" class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow hover:border-clinical-blue/40 hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="text-base font-bold text-navy">${escapeHtml(d.name)}</h3>
+                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${count > 0 ? 'bg-emerald-50 text-clinical-green' : 'bg-slate-100 text-slate-500'} shrink-0">${count} ${count === 1 ? 'entry' : 'entries'}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">${escapeHtml(d.description)}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-clinical-blue">
+                    <span>Explore department</span>
+                    <span>&rarr;</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddDepartmentModal() {
+      openModal(`
+        <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+          <h3 class="text-base font-bold">Add Custom Department</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">&times;</button>
+        </div>
+        <form id="dept-form" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Department Name *</label>
+            <input name="name" type="text" required placeholder="e.g. Oncology, Dermatology" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Brief Description</label>
+            <textarea name="description" rows="2" placeholder="What clinical focus or learning takes place here?" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-clinical-blue hover:bg-clinical-blueHover rounded-xl">Add Department</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+
+      document.getElementById('dept-form').onsubmit = (e) => {
+        e.preventDefault();
+        const name = e.target.name.value.trim();
+        const description = e.target.description.value.trim() || 'Custom hospital department.';
+        if (!name) return;
+        if (state.departments.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+          showToast('That department already exists.', 'error');
+          return;
+        }
+        state.departments.push({ id: generateId('dept'), name, description, isCustom: true });
+        saveState();
+        closeModal();
+        showToast('Custom department added!');
+        renderDepartments(document.getElementById('main-content'));
+      };
+    }
+
+    // =========================================================================
+    // 4. MEDICAL KNOWLEDGE LIBRARY VIEW
+    // =========================================================================
+    function renderLibrary(container) {
+      const categories = ['All', ...new Set(state.library.map(i => i.category).filter(Boolean))];
+      let filtered = [...state.library];
+      if (libraryFilters.search.trim()) {
+        const q = libraryFilters.search.toLowerCase();
+        filtered = filtered.filter(i =>
+          (i.term || '').toLowerCase().includes(q) ||
+          (i.definition || '').toLowerCase().includes(q) ||
+          (i.arabic || '').toLowerCase().includes(q) ||
+          (i.notes || '').toLowerCase().includes(q)
+        );
+      }
+      if (libraryFilters.category !== 'All') {
+        filtered = filtered.filter(i => i.category === libraryFilters.category);
+      }
+      if (libraryFilters.sourceType !== 'All') {
+        filtered = filtered.filter(i => i.sourceType === libraryFilters.sourceType);
+      }
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-navy tracking-tight">Medical Knowledge Library</h2>
+              <p class="text-sm text-slate-500 mt-1">Your searchable personal knowledge base. Clearly distinguishes personal notes from reference entries.</p>
+            </div>
+            <button onclick="openLibraryItemModal()" class="inline-flex items-center justify-center gap-2 bg-clinical-blue hover:bg-clinical-blueHover text-white font-medium text-sm px-5 py-2.5 rounded-xl transition shrink-0">
+              + Add Item
+            </button>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" placeholder="Search term, definition, Arabic..." value="${escapeHtml(libraryFilters.search)}" oninput="libraryFilters.search=this.value;renderLibrary(document.getElementById('main-content'));" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-clinical-blue/30" />
+            <select onchange="libraryFilters.category=this.value;renderLibrary(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              ${categories.map(c => `<option value="${escapeHtml(c)}" ${libraryFilters.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+            <select onchange="libraryFilters.sourceType=this.value;renderLibrary(document.getElementById('main-content'));" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="All" ${libraryFilters.sourceType === 'All' ? 'selected' : ''}>All Sources</option>
+              <option value="Personal Notes" ${libraryFilters.sourceType === 'Personal Notes' ? 'selected' : ''}>Personal Notes</option>
+              <option value="Reference Entry" ${libraryFilters.sourceType === 'Reference Entry' ? 'selected' : ''}>Reference Entry</option>
+            </select>
+          </div>
+
+          <!-- Items Grid -->
+          ${filtered.length ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(item => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="text-base font-bold text-navy">${escapeHtml(item.term)}</h3>
+                        ${item.arabic ? `<p class="text-sm text-clinical-blue font-medium rtl-text mt-0.5">${escapeHtml(item.arabic)}</p>` : ''}
+                      </div>
+                      <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${item.sourceType === 'Reference Entry' ? 'bg-blue-50 text-clinical-blue border border-blue-100' : 'bg-emerald-50 text-clinical-green border border-emerald-100'}">${escapeHtml(item.sourceType)}</span>
+                    </div>
+                    <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider mt-2">${escapeHtml(item.category || 'General')}</p>
+                    <p class="text-sm text-slate-700 mt-2 leading-relaxed">${escapeHtml(item.definition)}</p>
+                    ${item.relevance ? `<p class="text-xs text-slate-600 mt-2"><strong class="text-navy">Clinical relevance:</strong> ${escapeHtml(item.relevance)}</p>` : ''}
+                    ${item.notes ? `<p class="text-xs text-slate-500 mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100"><strong class="text-slate-700">Personal note:</strong> ${escapeHtml(item.notes)}</p>` : ''}
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener" class="text-xs text-clinical-blue hover:underline">${escapeHtml(item.sourceName || 'Reference')} &nearr;</a>` : `<span class="text-[11px] text-slate-400">Saved locally</span>`}
+                    <div class="flex gap-2">
+                      <button onclick="openLibraryItemModal('${item.id}')" class="text-xs font-medium text-clinical-blue hover:underline">Edit</button>
+                      <button onclick="deleteLibraryItem('${item.id}')" class="text-xs font-medium text-red-600 hover:underline">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl p-12 border border-slate-200/80 text-center">
+              <p class="text-sm text-slate-500">No library items match your search.</p>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openLibraryItemModal(itemId = null) {
+      const existing = itemId ? state.library.find(i => i.id === itemId) : null;
+      const item = existing || { term: '', category: 'Medical Term', definition: '', arabic: '', relevance: '', example: '', notes: '', sourceType: 'Personal Notes', sourceName: '', sourceUrl: '' };
+      openModal(`
+        <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+          <h3 class="text-base font-bold">${existing ? 'Edit Library Item' : 'Add Knowledge Library Item'}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">&times;</button>
+        </div>
+        <form id="lib-form" class="p-6 space-y-4 overflow-y-auto scrollbar-thin">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Term / Concept *</label>
+              <input name="term" type="text" required value="${escapeHtml(item.term)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Arabic Translation</label>
+              <input name="arabic" type="text" value="${escapeHtml(item.arabic)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl rtl-text" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+              <select name="category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                ${['Medical Term', 'Clinical Concept', 'Procedure', 'Investigation', 'Medication Class', 'Question & Answer', 'Clinical Workflow', 'Pathology / Clinical Medicine'].map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Source Classification</label>
+              <select name="sourceType" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                <option value="Personal Notes" ${item.sourceType === 'Personal Notes' ? 'selected' : ''}>Personal Notes (Unverified)</option>
+                <option value="Reference Entry" ${item.sourceType === 'Reference Entry' ? 'selected' : ''}>Reference Entry</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Definition *</label>
+            <textarea name="definition" rows="2" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(item.definition)}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Clinical Relevance</label>
+            <input name="relevance" type="text" value="${escapeHtml(item.relevance)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Example Usage</label>
+            <input name="example" type="text" value="${escapeHtml(item.example)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Personal Notes</label>
+            <textarea name="notes" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">${escapeHtml(item.notes)}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl">Cancel</button>
+            <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-clinical-blue hover:bg-clinical-blueHover rounded-xl">Save Item</button>
+          </div>
+        </form>
+      `, 'max-w-xl');
+
+      document.getElementById('lib-form').onsubmit = (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const payload = {
+          id: existing ? existing.id : generateId('lib'),
+          term: f.term.value.trim(),
+          arabic: f.arabic.value.trim(),
+          category: f.category.value,
+          sourceType: f.sourceType.value,
+          definition: f.definition.value.trim(),
+          relevance: f.relevance.value.trim(),
+          example: f.example.value.trim(),
+          notes: f.notes.value.trim(),
+          sourceName: existing?.sourceName || '',
+          sourceUrl: existing?.sourceUrl || '',
+          createdAt: existing?.createdAt || getDaysAgoISO(0)
+        };
+        if (existing) {
+          const idx = state.library.findIndex(i => i.id === existing.id);
+          if (idx >= 0) state.library[idx] = payload;
+        } else {
+          state.library.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast('Library item saved!');
+        renderLibrary(document.getElementById('main-content'));
+      };
+    }
+
+    function deleteLibraryItem(id) {
+      showConfirm('Delete Library Item', 'Remove this item from your Medical Knowledge Library?', () => {
+        state.library = state.library.filter(i => i.id !== id);
+        if (state.termOfDay.currentTermId === id) {
+          state.termOfDay.currentTermId = null;
+        }
+        saveState();
+        showToast('Item removed from library.');
+        renderLibrary(document.getElementById('main-content'));
+      });
+    }
+
+    // =========================================================================
+    // 5. MEDICAL DICTIONARY & TERM LOOKUP VIEW
+    // =========================================================================
+    function renderDictionary(container) {
+      const q = dictQuery.trim().toLowerCase();
+      const results = q
+        ? OFFLINE_DICTIONARY.filter(item =>
+            item.term.toLowerCase().includes(q) ||
+            (item.abbrev || '').toLowerCase().includes(q) ||
+            (item.specialty || '').toLowerCase().includes(q) ||
+            (item.category || '').toLowerCase().includes(q) ||
+            (item.definition || '').toLowerCase().includes(q)
+          )
+        : OFFLINE_DICTIONARY;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-navy tracking-tight">Medical Dictionary &amp; Term Lookup</h2>
+            <p class="text-sm text-slate-500 mt-1">Offline-ready starter reference set with plain-English explanations, Arabic translations, and reputable external links.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow flex flex-col sm:flex-row gap-3">
+            <input id="dict-search-input" type="text" placeholder="Search by term, abbreviation (e.g. ECG, SpO2, CBC), or specialty..." value="${escapeHtml(dictQuery)}" oninput="dictQuery=this.value;renderDictionary(document.getElementById('main-content'));" class="flex-1 px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-clinical-blue/30 focus:border-clinical-blue" />
+            <span class="inline-flex items-center justify-center px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 text-slate-600 shrink-0">Offline Reference • ${OFFLINE_DICTIONARY.length} curated terms</span>
+          </div>
+
+          ${results.length ? `
+            <div class="grid grid-cols-1 gap-4">
+              ${results.map(item => {
+                const alreadySaved = state.library.some(l => l.term.toLowerCase() === item.term.toLowerCase());
+                return `
+                  <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                          <h3 class="text-xl font-bold text-navy">${escapeHtml(item.term)}</h3>
+                          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(item.abbrev)}</span>
+                          <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-clinical-blue">${escapeHtml(item.category)}</span>
+                          ${item.arabic ? `<span class="text-base font-medium text-clinical-green rtl-text">${escapeHtml(item.arabic)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Specialty: ${escapeHtml(item.specialty)}</p>
+                      </div>
+                      <button onclick="saveDictTermToLibrary('${item.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${alreadySaved ? 'bg-emerald-50 text-clinical-green border border-emerald-200' : 'bg-clinical-blue hover:bg-clinical-blueHover text-white'}">
+                        ${alreadySaved ? '✓ Saved in Library' : '+ Save to My Library'}
+                      </button>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div class="space-y-2">
+                        <p class="text-slate-800"><strong class="text-navy">Definition:</strong> ${escapeHtml(item.definition)}</p>
+                        <p class="text-slate-600"><strong class="text-navy">Plain English:</strong> ${escapeHtml(item.plainEnglish)}</p>
+                      </div>
+                      <div class="space-y-2">
+                        <p class="text-slate-700"><strong class="text-navy">Clinical context:</strong> ${escapeHtml(item.clinicalContext)}</p>
+                        <p class="text-slate-600 italic bg-slate-50 p-2.5 rounded-xl border border-slate-100"><strong class="not-italic text-navy">Example:</strong> "${escapeHtml(item.example)}"</p>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-slate-400">Related:</span>
+                        ${item.related.map(r => `<button onclick="dictQuery='${escapeHtml(r).replace(/'/g, "\\'")}';renderDictionary(document.getElementById('main-content'));" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">${escapeHtml(r)}</button>`).join('')}
+                      </div>
+                      <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener" class="font-medium text-clinical-blue hover:underline">Source: ${escapeHtml(item.sourceName)} &nearr;</a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl p-10 border border-slate-200/80 text-center space-y-2">
+              <h3 class="text-base font-semibold text-navy">Term not found in offline reference</h3>
+              <p class="text-sm text-slate-500">To avoid fabricating unverified medical definitions, we only display curated verified entries offline. You can add this term as a personal note in your Knowledge Library.</p>
+              <button onclick="openLibraryItemModal()" class="mt-3 px-4 py-2 bg-clinical-blue text-white text-sm font-medium rounded-xl hover:bg-clinical-blueHover transition">Add Personal Note to Library</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function saveDictTermToLibrary(dictId) {
+      const item = OFFLINE_DICTIONARY.find(d => d.id === dictId);
+      if (!item) return;
+      if (state.library.some(l => l.term.toLowerCase() === item.term.toLowerCase())) {
+        showToast(`${item.term} is already in your library.`, 'info');
+        return;
+      }
+      state.library.push({
+        id: generateId('lib'),
+        term: item.term,
+        category: item.category,
+        definition: item.definition,
+        arabic: item.arabic || '',
+        relevance: item.clinicalContext,
+        example: item.example,
+        notes: '',
+        sourceType: 'Reference Entry',
+        sourceName: item.sourceName,
+        sourceUrl: item.sourceUrl,
+        createdAt: getDaysAgoISO(0)
+      });
+      saveState();
+      showToast(`Saved "${item.term}" to your Knowledge Library!`);
+      renderDictionary(document.getElementById('main-content'));
+    }
+
+    // =========================================================================
+    // 6. LEARNING REVIEW VIEW
+    // =========================================================================
+    function renderLearningReview(container) {
+      const now = new Date();
+      const weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate() - 7);
+      const monthAgo = new Date(now); monthAgo.setDate(monthAgo.getDate() - 30);
+
+      const weeklyEntries = state.entries.filter(e => e.date && new Date(e.date + 'T00:00:00') >= weekAgo);
+      const monthlyEntries = state.entries.filter(e => e.date && new Date(e.date + 'T00:00:00') >= monthAgo);
+
+      // Department breakdown
+      const deptCounts = {};
+      state.entries.forEach(e => {
+        if (e.department) deptCounts[e.department] = (deptCounts[e.department] || 0) + 1;
+      });
+      const deptRows = Object.entries(deptCounts).sort((a, b) => b[1] - a[1]);
+
+      // All questions
+      const allQuestions = [];
+      state.entries.forEach(e => {
+        (e.questions || []).forEach(q => {
+          allQuestions.push({ entryId: e.id, entryDate: e.date, dept: e.department, ...q });
+        });
+      });
+
+      // Reflections feed
+      const reflections = state.entries.filter(e => e.reflection?.learnedToday || e.reflection?.surprisedMe).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-navy tracking-tight">Learning Review</h2>
+            <p class="text-sm text-slate-500 mt-1">Reflect on your development over time—no artificial scores or rankings.</p>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Last 7 Days</h3>
+              <p class="text-3xl font-bold text-navy mt-2">${weeklyEntries.length} <span class="text-sm font-normal text-slate-500">entries</span></p>
+              <p class="text-xs text-slate-500 mt-1">${weeklyEntries.reduce((s, e) => s + (parseFloat(e.hours) || 0), 0)} volunteering hours logged</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Last 30 Days</h3>
+              <p class="text-3xl font-bold text-navy mt-2">${monthlyEntries.length} <span class="text-sm font-normal text-slate-500">entries</span></p>
+              <p class="text-xs text-slate-500 mt-1">${monthlyEntries.reduce((s, e) => s + (parseFloat(e.hours) || 0), 0)} volunteering hours logged</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Research Questions -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+              <h3 class="text-base font-semibold text-navy mb-4">Research Questions (${allQuestions.filter(q => !q.completed).length} pending)</h3>
+              ${allQuestions.length ? `
+                <div class="space-y-2.5">
+                  ${allQuestions.map(q => `
+                    <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-slate-200">
+                      <input type="checkbox" ${q.completed ? 'checked' : ''} onchange="toggleResearchQuestion('${q.entryId}', '${q.id}')" class="mt-0.5 w-4 h-4 accent-clinical-green rounded" />
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm ${q.completed ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(q.text)}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(q.dept)} • ${formatDate(q.entryDate)}</p>
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-sm text-slate-400 py-6 text-center">No research questions recorded yet.</p>`}
+            </div>
+
+            <!-- Departments Explored Breakdown -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+              <h3 class="text-base font-semibold text-navy mb-4">Departments Explored</h3>
+              ${deptRows.length ? `
+                <div class="space-y-3">
+                  ${deptRows.map(([dept, count]) => {
+                    const pct = Math.round((count / Math.max(1, state.entries.length)) * 100);
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                          <span>${escapeHtml(dept)}</span>
+                          <span>${count} ${count === 1 ? 'entry' : 'entries'} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-clinical-blue rounded-full" style="width:${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `<p class="text-sm text-slate-400 py-6 text-center">No department data yet.</p>`}
+            </div>
+          </div>
+
+          <!-- Personal Reflections Feed -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow">
+            <h3 class="text-base font-semibold text-navy mb-4">Personal Reflections Feed</h3>
+            ${reflections.length ? `
+              <div class="space-y-4">
+                ${reflections.map(e => `
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                      <span class="font-semibold text-navy">${escapeHtml(e.department)}</span>
+                      <span>${formatDate(e.date)}</span>
+                    </div>
+                    ${e.reflection?.learnedToday ? `<p class="text-sm text-slate-700"><strong class="text-navy">Learned:</strong> ${escapeHtml(e.reflection.learnedToday)}</p>` : ''}
+                    ${e.reflection?.surprisedMe ? `<p class="text-sm text-slate-600 mt-1"><strong class="text-navy">Surprised me:</strong> ${escapeHtml(e.reflection.surprisedMe)}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-sm text-slate-400 py-6 text-center">No reflections recorded yet.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleResearchQuestion(entryId, qId) {
+      const entry = state.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      const q = (entry.questions || []).find(item => item.id === qId);
+      if (!q) return;
+      q.completed = !q.completed;
+      saveState();
+      renderLearningReview(document.getElementById('main-content'));
+    }
+
+    // =========================================================================
+    // 7. DATA MANAGEMENT & SETTINGS VIEW
+    // =========================================================================
+    function renderSettings(container) {
+      container.innerHTML = `
+        <div class="space-y-6 max-w-3xl">
+          <div>
+            <h2 class="text-2xl font-bold text-navy tracking-tight">Data &amp; Settings</h2>
+            <p class="text-sm text-slate-500 mt-1">All data is automatically stored locally in your browser's localStorage. Export backups regularly.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 card-shadow space-y-4">
+            <h3 class="text-base font-semibold text-navy">Backup &amp; Portability</h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportDataJSON()" class="px-5 py-2.5 bg-clinical-blue hover:bg-clinical-blueHover text-white text-sm font-medium rounded-xl transition">Export All Data (JSON)</button>
+              <label class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium rounded-xl transition cursor-pointer">
+                Import Data (JSON)
+                <input type="file" accept=".json,application/json" onchange="importDataJSON(event)" class="hidden" />
+              </label>
+            </div>
+            <p class="text-xs text-slate-500">Current data: <strong>${state.entries.length}</strong> entries, <strong>${state.library.length}</strong> library items, <strong>${state.departments.length}</strong> departments.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-red-200 card-shadow space-y-3">
+            <h3 class="text-base font-semibold text-red-700">Danger Zone</h3>
+            <p class="text-sm text-slate-600">Permanently delete all journal entries, custom departments, knowledge library items, and Term of the Day history from this browser.</p>
+            <button onclick="clearAllData()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-xl transition">Clear All Data</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clinical-learning-journal-backup-${getDaysAgoISO(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported as JSON!');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries) || !Array.isArray(parsed.library)) {
+            throw new Error('Invalid backup structure');
+          }
+          state = {
+            departments: Array.isArray(parsed.departments) && parsed.departments.length ? parsed.departments : JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
+            entries: parsed.entries,
+            library: parsed.library,
+            termOfDay: parsed.termOfDay || { currentTermId: null, lastDate: '', reviewedIds: [], shownHistory: [] },
+            cachedSearches: Array.isArray(parsed.cachedSearches) ? parsed.cachedSearches : []
+          };
+          saveState();
+          showToast('Data imported successfully!');
+          renderSettings(document.getElementById('main-content'));
+        } catch (err) {
+          showToast('Invalid or corrupted JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearAllData() {
+      showConfirm('Clear All Data', 'This will permanently erase all your journal entries, library terms, and settings. This cannot be undone.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
+          entries: [],
+          library: [],
+          termOfDay: { currentTermId: null, lastDate: '', reviewedIds: [], shownHistory: [] },
+          cachedSearches: []
+        };
+        saveState();
+        showToast('All data cleared.');
+        navigate('dashboard');
+      });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-link, .bottom-nav-link').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.view));
+      });
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobile-drawer-overlay').addEventListener('click', closeMobileDrawer);
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
