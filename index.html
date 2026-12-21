@@ -2378,14 +2378,7 @@ async function pushToCloud(journalStateObject) {
 })();
 </script>
 <!-- === END CLOUD SYNC WIDGET === -->
-  <!-- === FULL JOURNAL VIEWER & PDF EXPORT WIDGET (Paste right before </body> in index.html) === -->
-<div id="fj-launcher" style="position:fixed;bottom:18px;left:18px;z-index:9998;font-family:system-ui,-apple-system,sans-serif;">
-  <button id="fj-open-btn" style="background:#4263EB;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(66,99,235,0.32);display:flex;align-items:center;gap:8px;">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-    <span>Full Journal &amp; PDF</span>
-  </button>
-</div>
-
+ <!-- === FULL JOURNAL SIDEBAR ITEM & PER-ENTRY PDF WIDGET === -->
 <div id="fj-modal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,35,61,0.55);font-family:system-ui,-apple-system,sans-serif;">
   <div style="background:#F5F7FB;width:100%;max-width:1040px;height:92vh;margin:4vh auto;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.28);">
     <!-- Header -->
@@ -2394,13 +2387,7 @@ async function pushToCloud(journalStateObject) {
         <h2 style="margin:0;font-size:18px;font-weight:700;">Full Clinical Learning Journal</h2>
         <p id="fj-subtitle" style="margin:2px 0 0;font-size:12px;color:#cbd5e1;">Complete view of entries, terminology &amp; research questions</p>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button id="fj-pdf-btn" style="background:#21865B;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          <span>Export PDF</span>
-        </button>
-        <button id="fj-close-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;">Close</button>
-      </div>
+      <button id="fj-close-btn" style="background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;">Close</button>
     </div>
 
     <!-- Filter Bar -->
@@ -2428,7 +2415,6 @@ async function pushToCloud(journalStateObject) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
-  // Automatically locate the journal data inside localStorage
   function loadJournalState() {
     let best = null;
     for (let i = 0; i < localStorage.length; i++) {
@@ -2465,172 +2451,137 @@ async function pushToCloud(journalStateObject) {
     return list;
   }
 
-  function buildFullHtml(entries, state, forPrint = false) {
-    const allTerms = [];
-    const allQuestions = [];
-
-    entries.forEach((e) => {
-      (e.terminology || e.terms || []).forEach((t) => allTerms.push({ ...t, _date: e.date, _dept: e.department }));
-      (e.questions || []).forEach((q) => {
-        if (typeof q === 'string') allQuestions.push({ text: q, answered: false, _date: e.date, _dept: e.department });
-        else allQuestions.push({ ...q, _date: e.date, _dept: e.department });
-      });
-    });
-
-    // Also include any standalone questions saved outside entries
-    if (Array.isArray(state.questions)) {
-      state.questions.forEach((q) => {
-        const txt = typeof q === 'string' ? q : (q.text || q.question || '');
-        if (txt && !allQuestions.some((x) => (x.text || x.question) === txt)) {
-          allQuestions.push(typeof q === 'string' ? { text: q, answered: false } : q);
-        }
-      });
-    }
-
-    const totalHours = entries.reduce((sum, e) => sum + (parseFloat(e.hours) || 0), 0);
-    const uniqueDepts = new Set(entries.map((e) => e.department).filter(Boolean)).size;
+  function renderEntryCard(e, idx, forPrint = false) {
+    const title = e.title || `${e.department || 'Clinical Entry'} — ${e.date || ''}`;
+    const obs = e.observed || e.observations || {};
+    const lrn = e.learned || {};
+    const ref = e.reflection || {};
+    const terms = e.terminology || e.terms || [];
+    const qs = e.questions || [];
 
     const cardStyle = forPrint
-      ? 'background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid;'
+      ? 'background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:16px 18px;margin-bottom:14px;'
       : 'background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);';
 
-    let html = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px;">
-        <div style="${cardStyle}margin-bottom:0;text-align:center;">
-          <div style="font-size:22px;font-weight:700;color:#14233D;">${entries.length}</div>
-          <div style="font-size:12px;color:#64748b;">Journal Entries</div>
+    const fieldRow = (label, val) => val
+      ? `<div style="margin-bottom:6px;"><strong style="color:#14233D;">${label}:</strong> <span style="white-space:pre-wrap;">${esc(val)}</span></div>`
+      : '';
+
+    const pdfBtn = forPrint ? '' : `
+      <button type="button" class="fj-single-pdf-btn" data-entry-idx="${idx}" style="background:#21865B;color:#fff;border:none;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span>PDF</span>
+      </button>`;
+
+    let html = `<div style="${cardStyle}">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#14233D;">${esc(title)}</h3>
+          <div style="font-size:12px;color:#475569;margin-top:3px;">
+            ${esc(e.date || 'No date')} · ${esc(e.facility || e.hospital || 'Facility not listed')} · <strong>${esc(e.department || 'General')}</strong>${e.area ? ' (' + esc(e.area) + ')' : ''}${e.hours ? ' · ' + esc(e.hours) + ' hrs' : ''}
+          </div>
         </div>
-        <div style="${cardStyle}margin-bottom:0;text-align:center;">
-          <div style="font-size:22px;font-weight:700;color:#4263EB;">${uniqueDepts}</div>
-          <div style="font-size:12px;color:#64748b;">Departments</div>
-        </div>
-        <div style="${cardStyle}margin-bottom:0;text-align:center;">
-          <div style="font-size:22px;font-weight:700;color:#21865B;">${allTerms.length}</div>
-          <div style="font-size:12px;color:#64748b;">Terms in Entries</div>
-        </div>
-        <div style="${cardStyle}margin-bottom:0;text-align:center;">
-          <div style="font-size:22px;font-weight:700;color:#14233D;">${allQuestions.length}</div>
-          <div style="font-size:12px;color:#64748b;">Research Questions</div>
-        </div>
-        <div style="${cardStyle}margin-bottom:0;text-align:center;">
-          <div style="font-size:22px;font-weight:700;color:#4263EB;">${totalHours.toFixed(1)}</div>
-          <div style="font-size:12px;color:#64748b;">Total Hours</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:${e.status === 'Draft' ? '#fef3c7' : '#dbeafe'};color:${e.status === 'Draft' ? '#92400e' : '#1e40af'};">${esc(e.status || 'Published')}</span>
+          ${pdfBtn}
         </div>
       </div>
-    `;
+      <div style="font-size:13px;color:#1e293b;line-height:1.55;">`;
 
-    // Questions Overview Section
-    html += `<div style="${cardStyle}">
-      <h3 style="margin:0 0 10px;font-size:15px;color:#14233D;border-bottom:2px solid #4263EB;padding-bottom:6px;">All Questions to Research (${allQuestions.length})</h3>`;
-    if (allQuestions.length === 0) {
-      html += `<p style="font-size:13px;color:#64748b;margin:0;">No research questions recorded yet.</p>`;
-    } else {
-      html += `<ul style="margin:0;padding-left:18px;font-size:13px;color:#1e293b;line-height:1.6;">`;
-      allQuestions.forEach((q) => {
-        const text = q.text || q.question || '';
-        const done = q.answered || q.completed || q.done;
-        const badge = done
-          ? '<span style="background:#dcfce7;color:#166534;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;">Answered</span>'
-          : '<span style="background:#fef3c7;color:#92400e;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;">Open</span>';
-        const meta = (q._date || q._dept) ? ` <span style="font-size:11px;color:#64748b;">(${esc(q._date || '')}${q._dept ? ' · ' + esc(q._dept) : ''})</span>` : '';
-        html += `<li style="margin-bottom:5px;">${esc(text)}${badge}${meta}</li>`;
+    const obsHtml = typeof obs === 'string'
+      ? fieldRow('What I Observed', obs)
+      : fieldRow('General Procedures', obs.procedures) +
+        fieldRow('Department Workflow', obs.workflow) +
+        fieldRow('Team Responsibilities', obs.team || obs.responsibilities) +
+        fieldRow('Patient-Care Processes', obs.patientCare);
+    if (obsHtml) html += `<div style="margin-bottom:10px;">${obsHtml}</div>`;
+
+    const lrnHtml = typeof lrn === 'string'
+      ? fieldRow('What I Learned', lrn)
+      : fieldRow('Medical Concepts', lrn.concepts) +
+        fieldRow('Clinical Terminology Notes', lrn.terminology) +
+        fieldRow('New Procedures / Techniques', lrn.procedures) +
+        fieldRow('Healthcare Knowledge', lrn.knowledge);
+    if (lrnHtml) html += `<div style="margin-bottom:10px;">${lrnHtml}</div>`;
+
+    if (terms.length > 0) {
+      html += `<div style="margin-bottom:10px;"><strong style="color:#14233D;">Medical Terminology:</strong>
+        <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;">
+          <thead><tr style="background:#f1f5f9;text-align:left;">
+            <th style="border:1px solid #cbd5e1;padding:6px;">Term</th>
+            <th style="border:1px solid #cbd5e1;padding:6px;">Definition</th>
+            <th style="border:1px solid #cbd5e1;padding:6px;">Arabic</th>
+            <th style="border:1px solid #cbd5e1;padding:6px;">Clinical Relevance</th>
+          </tr></thead><tbody>`;
+      terms.forEach((t) => {
+        html += `<tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-weight:600;color:#14233D;">${esc(t.term || t.name || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${esc(t.definition || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;" dir="rtl">${esc(t.arabic || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${esc(t.relevance || t.notes || '')}</td>
+        </tr>`;
       });
-      html += `</ul>`;
-    }
-    html += `</div>`;
-
-    // Full Entries
-    if (entries.length === 0) {
-      html += `<div style="${cardStyle}text-align:center;color:#64748b;font-size:14px;">No journal entries match your current filter.</div>`;
-    } else {
-      entries.forEach((e) => {
-        const title = e.title || `${e.department || 'Clinical Entry'} — ${e.date || ''}`;
-        const obs = e.observed || e.observations || {};
-        const lrn = e.learned || {};
-        const ref = e.reflection || {};
-        const terms = e.terminology || e.terms || [];
-        const qs = e.questions || [];
-
-        const fieldRow = (label, val) => val ? `<div style="margin-bottom:6px;"><strong style="color:#14233D;">${label}:</strong> <span style="white-space:pre-wrap;">${esc(val)}</span></div>` : '';
-
-        html += `<div style="${cardStyle}">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px;">
-            <div>
-              <h3 style="margin:0;font-size:16px;color:#14233D;">${esc(title)}</h3>
-              <div style="font-size:12px;color:#475569;margin-top:3px;">
-                ${esc(e.date || 'No date')} · ${esc(e.facility || e.hospital || 'Facility not listed')} · <strong>${esc(e.department || 'General')}</strong>${e.area ? ' (' + esc(e.area) + ')' : ''}${e.hours ? ' · ' + esc(e.hours) + ' hrs' : ''}
-              </div>
-            </div>
-            <span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:${e.status === 'Draft' ? '#fef3c7' : '#dbeafe'};color:${e.status === 'Draft' ? '#92400e' : '#1e40af'};">${esc(e.status || 'Published')}</span>
-          </div>`;
-
-        html += `<div style="font-size:13px;color:#1e293b;line-height:1.55;">`;
-
-        // Observed
-        const obsHtml = typeof obs === 'string'
-          ? fieldRow('What I Observed', obs)
-          : fieldRow('General Procedures', obs.procedures) +
-            fieldRow('Department Workflow', obs.workflow) +
-            fieldRow('Team Responsibilities', obs.team || obs.responsibilities) +
-            fieldRow('Patient-Care Processes', obs.patientCare);
-        if (obsHtml) html += `<div style="margin-bottom:10px;">${obsHtml}</div>`;
-
-        // Learned
-        const lrnHtml = typeof lrn === 'string'
-          ? fieldRow('What I Learned', lrn)
-          : fieldRow('Medical Concepts', lrn.concepts) +
-            fieldRow('Clinical Terminology Notes', lrn.terminology) +
-            fieldRow('New Procedures / Techniques', lrn.procedures) +
-            fieldRow('Healthcare Knowledge', lrn.knowledge);
-        if (lrnHtml) html += `<div style="margin-bottom:10px;">${lrnHtml}</div>`;
-
-        // Terminology
-        if (terms.length > 0) {
-          html += `<div style="margin-bottom:10px;"><strong style="color:#14233D;">Medical Terminology:</strong>
-            <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;">
-              <thead><tr style="background:#f1f5f9;text-align:left;">
-                <th style="border:1px solid #cbd5e1;padding:6px;">Term</th>
-                <th style="border:1px solid #cbd5e1;padding:6px;">Definition</th>
-                <th style="border:1px solid #cbd5e1;padding:6px;">Arabic</th>
-                <th style="border:1px solid #cbd5e1;padding:6px;">Clinical Relevance</th>
-              </tr></thead><tbody>`;
-          terms.forEach((t) => {
-            html += `<tr>
-              <td style="border:1px solid #cbd5e1;padding:6px;font-weight:600;color:#14233D;">${esc(t.term || t.name || '')}</td>
-              <td style="border:1px solid #cbd5e1;padding:6px;">${esc(t.definition || '')}</td>
-              <td style="border:1px solid #cbd5e1;padding:6px;" dir="rtl">${esc(t.arabic || '')}</td>
-              <td style="border:1px solid #cbd5e1;padding:6px;">${esc(t.relevance || t.notes || '')}</td>
-            </tr>`;
-          });
-          html += `</tbody></table></div>`;
-        }
-
-        // Questions in this entry
-        if (qs.length > 0) {
-          html += `<div style="margin-bottom:10px;"><strong style="color:#14233D;">Questions to Research:</strong><ul style="margin:4px 0 0;padding-left:18px;">`;
-          qs.forEach((q) => {
-            const text = typeof q === 'string' ? q : (q.text || q.question || '');
-            const done = typeof q === 'object' && (q.answered || q.completed || q.done);
-            html += `<li>${esc(text)} ${done ? '<em style="color:#21865B;">(Answered)</em>' : '<em style="color:#b45309;">(Open)</em>'}</li>`;
-          });
-          html += `</ul></div>`;
-        }
-
-        // Reflection
-        const refHtml = typeof ref === 'string'
-          ? fieldRow('Personal Reflection', ref)
-          : fieldRow('What I learned today', ref.learned) +
-            fieldRow('What surprised me', ref.surprised) +
-            fieldRow('Want to understand better', ref.understand) +
-            fieldRow('Improve next time', ref.improve);
-        if (refHtml) html += `<div style="background:#f8fafc;border-left:3px solid #4263EB;padding:8px 12px;border-radius:4px;">${refHtml}</div>`;
-
-        html += `</div></div>`;
-      });
+      html += `</tbody></table></div>`;
     }
 
+    if (qs.length > 0) {
+      html += `<div style="margin-bottom:10px;"><strong style="color:#14233D;">Questions to Research:</strong><ul style="margin:4px 0 0;padding-left:18px;">`;
+      qs.forEach((q) => {
+        const text = typeof q === 'string' ? q : (q.text || q.question || '');
+        const done = typeof q === 'object' && (q.answered || q.completed || q.done);
+        html += `<li>${esc(text)} ${done ? '<em style="color:#21865B;">(Answered)</em>' : '<em style="color:#b45309;">(Open)</em>'}</li>`;
+      });
+      html += `</ul></div>`;
+    }
+
+    const refHtml = typeof ref === 'string'
+      ? fieldRow('Personal Reflection', ref)
+      : fieldRow('What I learned today', ref.learned) +
+        fieldRow('What surprised me', ref.surprised) +
+        fieldRow('Want to understand better', ref.understand) +
+        fieldRow('Improve next time', ref.improve);
+    if (refHtml) html += `<div style="background:#f8fafc;border-left:3px solid #4263EB;padding:8px 12px;border-radius:4px;">${refHtml}</div>`;
+
+    html += `</div></div>`;
     return html;
   }
+
+  function exportSingleEntryPdf(entry) {
+    const title = entry.title || `${entry.department || 'Clinical Entry'} — ${entry.date || ''}`;
+    const cardHtml = renderEntryCard(entry, 0, true);
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Please allow pop-ups for this site to export the PDF.');
+      return;
+    }
+    win.document.write(`<!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>${esc(title)} — Clinical Learning Journal</title>
+        <style>
+          body { font-family: system-ui, -apple-system, sans-serif; color: #1e293b; margin: 24px; background: #fff; }
+          h1 { color: #14233D; margin: 0 0 4px; font-size: 22px; }
+          .meta { color: #64748b; font-size: 12px; margin-bottom: 16px; border-bottom: 2px solid #14233D; padding-bottom: 10px; }
+          .disclaimer { font-size: 11px; color: #475569; background: #f1f5f9; padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; }
+          @media print { body { margin: 12px; } .no-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print" style="text-align:right;margin-bottom:12px;">
+          <button onclick="window.print()" style="background:#21865B;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;">Save as PDF / Print</button>
+        </div>
+        <h1>Clinical Learning Journal</h1>
+        <div class="meta">Single entry exported on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+        <div class="disclaimer"><strong>Confidentiality Notice:</strong> Personal educational learning journal only. Contains no patient-identifiable information, diagnoses, or treatment records.</div>
+        ${cardHtml}
+        <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+      </body>
+      </html>`);
+    win.document.close();
+  }
+
+  let currentEntries = [];
 
   function render() {
     const state = loadJournalState();
@@ -2641,59 +2592,70 @@ async function pushToCloud(journalStateObject) {
       depts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
     if (depts.includes(prev)) deptSelect.value = prev;
 
-    const entries = getFilteredEntries(state);
-    $('fj-subtitle').textContent = `Showing ${entries.length} of ${(state.entries || []).length} total entries`;
-    $('fj-body').innerHTML = buildFullHtml(entries, state, false);
-  }
+    currentEntries = getFilteredEntries(state);
+    $('fj-subtitle').textContent = `Showing ${currentEntries.length} of ${(state.entries || []).length} total entries`;
 
-  function exportToPdf() {
-    const state = loadJournalState();
-    const entries = getFilteredEntries(state);
-    const content = buildFullHtml(entries, state, true);
-    const win = window.open('', '_blank');
-    if (!win) {
-      alert('Please allow pop-ups for this site to export the PDF.');
+    if (currentEntries.length === 0) {
+      $('fj-body').innerHTML = `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:28px;text-align:center;color:#64748b;font-size:14px;">No journal entries match your current filter.</div>`;
       return;
     }
-    win.document.write(`<!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <title>Clinical Learning Journal — PDF Export</title>
-        <style>
-          body { font-family: system-ui, -apple-system, sans-serif; color: #1e293b; margin: 24px; background: #fff; }
-          h1 { color: #14233D; margin: 0 0 4px; font-size: 24px; }
-          .meta { color: #64748b; font-size: 12px; margin-bottom: 18px; border-bottom: 2px solid #14233D; padding-bottom: 10px; }
-          .disclaimer { font-size: 11px; color: #475569; background: #f1f5f9; padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; }
-          @media print {
-            body { margin: 12px; }
-            .no-print { display: none; }
-          }
-        </style>
-      </head>
-      <body>
-        <div class="no-print" style="text-align:right;margin-bottom:12px;">
-          <button onclick="window.print()" style="background:#21865B;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;">Save as PDF / Print</button>
-        </div>
-        <h1>Clinical Learning Journal</h1>
-        <div class="meta">Exported on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${entries.length} entries included</div>
-        <div class="disclaimer"><strong>Confidentiality Notice:</strong> Personal educational learning journal only. Contains no patient-identifiable information, diagnoses, or treatment records.</div>
-        ${content}
-        <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-      </body>
-      </html>`);
-    win.document.close();
+
+    $('fj-body').innerHTML = currentEntries.map((e, i) => renderEntryCard(e, i, false)).join('');
+
+    $('fj-body').querySelectorAll('.fj-single-pdf-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute('data-entry-idx'), 10);
+        if (currentEntries[idx]) exportSingleEntryPdf(currentEntries[idx]);
+      };
+    });
   }
 
-  $('fj-open-btn').onclick = () => { $('fj-modal').style.display = 'block'; render(); };
+  function openModal() {
+    $('fj-modal').style.display = 'block';
+    render();
+  }
+
+  // Inject "Full Journal" button directly into the left sidebar navigation
+  function injectSidebarButton() {
+    if (document.getElementById('fj-sidebar-btn')) return;
+
+    const sidebarNav = document.querySelector('aside nav, nav');
+    if (!sidebarNav) return;
+
+    const sampleItem = sidebarNav.querySelector('button, a');
+    const btn = document.createElement('button');
+    btn.id = 'fj-sidebar-btn';
+    btn.type = 'button';
+    btn.className = sampleItem ? sampleItem.className : '';
+    btn.style.cssText = 'width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;';
+    btn.innerHTML = `
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+      <span>Full Journal</span>
+    `;
+    btn.onclick = openModal;
+
+    // Place right after Daily Learning Log if found, otherwise append to nav
+    const items = [...sidebarNav.querySelectorAll('button, a')];
+    const dailyBtn = items.find((el) => /daily|log/i.test(el.textContent || ''));
+    if (dailyBtn && dailyBtn.parentNode === sidebarNav) {
+      dailyBtn.insertAdjacentElement('afterend', btn);
+    } else {
+      sidebarNav.appendChild(btn);
+    }
+  }
+
+  injectSidebarButton();
+  // Retry briefly in case the sidebar renders after DOMContentLoaded
+  setTimeout(injectSidebarButton, 400);
+  setTimeout(injectSidebarButton, 1200);
+
   $('fj-close-btn').onclick = () => { $('fj-modal').style.display = 'none'; };
-  $('fj-pdf-btn').onclick = exportToPdf;
   $('fj-search').oninput = render;
   $('fj-dept').onchange = render;
   $('fj-sort').onchange = render;
   $('fj-modal').onclick = (e) => { if (e.target === $('fj-modal')) $('fj-modal').style.display = 'none'; };
 })();
 </script>
-<!-- === END FULL JOURNAL VIEWER & PDF EXPORT WIDGET === -->
+<!-- === END FULL JOURNAL SIDEBAR ITEM & PER-ENTRY PDF WIDGET === -->
 </body>
 </html>
