@@ -2657,5 +2657,87 @@ async function pushToCloud(journalStateObject) {
 })();
 </script>
 <!-- === END FULL JOURNAL SIDEBAR ITEM & PER-ENTRY PDF WIDGET === -->
+<!-- === TOTAL VOLUNTEERING HOURS KPI CARD WIDGET === -->
+<script>
+(function () {
+  function getTotalHours() {
+    let entries = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.startsWith('sb-')) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.entries)) {
+          entries = parsed.entries;
+          break;
+        }
+      } catch (_) {}
+    }
+    const total = entries.reduce((sum, e) => sum + (parseFloat(e.hours) || 0), 0);
+    const withHours = entries.filter((e) => (parseFloat(e.hours) || 0) > 0).length;
+    return {
+      formatted: Number.isInteger(total) ? String(total) : total.toFixed(1),
+      sub: `${withHours} ${withHours === 1 ? 'entry' : 'entries'} with hours`
+    };
+  }
+
+  function injectOrUpdateHoursCard() {
+    const existing = document.getElementById('th-kpi-card');
+    const stats = getTotalHours();
+
+    if (existing) {
+      const valEl = existing.querySelector('#th-kpi-value');
+      const subEl = existing.querySelector('#th-kpi-sub');
+      if (valEl) valEl.textContent = stats.formatted;
+      if (subEl) subEl.textContent = stats.sub;
+      return;
+    }
+
+    // Find the 4-card KPI row by locating the "MEDICAL TERMS" card
+    const cards = Array.from(document.querySelectorAll('div')).filter((el) => {
+      const txt = (el.textContent || '').toUpperCase();
+      return txt.includes('MEDICAL TERMS') && txt.includes('SAVED IN LIBRARY') && el.children.length <= 4;
+    });
+    const templateCard = cards[cards.length - 1];
+    if (!templateCard || !templateCard.parentElement) return;
+
+    const row = templateCard.parentElement;
+
+    // Make the KPI row fit 5 cards cleanly on desktop
+    row.style.gridTemplateColumns = 'repeat(auto-fit, minmax(175px, 1fr))';
+
+    const card = templateCard.cloneNode(false);
+    card.id = 'th-kpi-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.04em;color:#64748b;text-transform:uppercase;">Total Hours</span>
+        <span style="width:34px;height:34px;border-radius:10px;background:#eef2ff;color:#4263EB;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </span>
+      </div>
+      <div id="th-kpi-value" style="font-size:28px;font-weight:800;color:#14233D;line-height:1.1;margin-bottom:6px;">${stats.formatted}</div>
+      <div id="th-kpi-sub" style="font-size:12px;color:#64748b;">${stats.sub}</div>
+    `;
+    row.appendChild(card);
+  }
+
+  injectOrUpdateHoursCard();
+  setTimeout(injectOrUpdateHoursCard, 300);
+  setTimeout(injectOrUpdateHoursCard, 1000);
+
+  // Re-update whenever the Dashboard re-renders or localStorage changes
+  const observer = new MutationObserver(() => {
+    if (!document.getElementById('th-kpi-card')) injectOrUpdateHoursCard();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  const _setItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (k, v) {
+    _setItem(k, v);
+    setTimeout(injectOrUpdateHoursCard, 50);
+  };
+})();
+</script>
+<!-- === END TOTAL VOLUNTEERING HOURS KPI CARD WIDGET === -->
 </body>
 </html>
